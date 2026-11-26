@@ -65,45 +65,31 @@
   --depth: 0.55;
   --glass-blur: 28px;
 
-  /* 玻璃厚度：侧壁受环境光，比半透明的正面更亮；越往下越暗 */
-  --wall-rgb: 40 54 76;
-  --wall-a: 0.9;
-  --wall-deep: 16 23 36;
+  /* 玻璃厚度：大面板的侧壁用一条真边框画（见 .panel），
+     这里的色值同时供按钮、标签、提示条这类小件用 box-shadow 叠 2~3 层薄边 */
+  --wall-rgb: 24 38 60;
+  --wall-a: 0.92;
+  --wall-deep: 13 20 33;
   --bevel-rgb: 255 255 255;
 
-  /* 层高：侧壁（厚度）+ 四种落地投影，组件统一复用 */
+  /* 小件的层高：侧壁 + 落地投影，组件统一复用。
+     每层只向下偏移 1px、不做内收，正好拼成一块等宽的实体侧面 */
   --lift-1:
-    0 1px 0 0 rgb(var(--wall-rgb) / 0.52),
-    0 2px 0 0 rgb(var(--wall-rgb) / 0.3);
-  --lift-2:
-    0 1px 0 0 rgb(0 0 0 / 0.42),
-    0 2px 1px 0 rgb(var(--wall-rgb) / 0.95),
-    0 3px 1.5px 0 rgb(var(--wall-rgb) / 0.8),
-    0 4px 2px 0 rgb(var(--wall-rgb) / 0.56),
-    0 5px 3px 0 rgb(var(--wall-deep) / 0.62);
-  --lift-3:
-    0 1px 0 0 rgb(0 0 0 / 0.5),
-    0 2px 0 0 rgb(var(--wall-rgb) / 0.96),
-    0 3px 0 0 rgb(var(--wall-rgb) / 0.93),
-    0 4px 0 0 rgb(var(--wall-rgb) / 0.88),
-    0 5px 0 0 rgb(var(--wall-rgb) / 0.8),
-    0 6px 0 0 rgb(var(--wall-rgb) / 0.68),
-    0 7px 0 0 rgb(var(--wall-rgb) / 0.52),
-    0 8px 0 0 rgb(var(--wall-deep) / 0.85),
-    0 9px 0 0 rgb(var(--wall-deep) / 0.55);
-  --cast-1: 0 5px 10px -7px rgb(var(--halo) / 0.9);
+    0 1px 0 0 rgb(var(--wall-rgb) / 0.8),
+    0 2px 0 0 rgb(var(--wall-deep) / 0.4);
+  --cast-1: 0 4px 9px -6px rgb(var(--halo) / 0.55);
   --cast-2:
-    0 7px 9px -7px rgb(var(--halo) / 1),
-    0 18px 28px -16px rgb(var(--halo) / 0.55),
-    0 36px 58px -34px rgb(var(--halo) / 0.9);
+    0 10px 16px -10px rgb(var(--halo) / 0.42),
+    0 20px 30px -20px rgb(var(--halo) / 0.34),
+    0 38px 58px -38px rgb(var(--halo) / 0.5);
   --cast-3:
-    0 8px 10px -7px rgb(var(--halo) / 1),
-    0 22px 34px -18px rgb(var(--halo) / 0.6),
-    0 46px 78px -42px rgb(var(--halo) / 0.95);
+    0 12px 18px -11px rgb(var(--halo) / 0.42),
+    0 24px 36px -24px rgb(var(--halo) / 0.34),
+    0 46px 74px -46px rgb(var(--halo) / 0.5);
   --cast-hi:
-    0 12px 16px -9px rgb(var(--halo) / 1),
-    0 30px 44px -20px rgb(var(--halo) / 0.66),
-    0 60px 96px -46px rgb(var(--halo) / 1);
+    0 13px 18px -11px rgb(var(--halo) / 0.6),
+    0 28px 42px -24px rgb(var(--halo) / 0.45),
+    0 56px 88px -50px rgb(var(--halo) / 0.6);
 
   --scroll-thumb: 255 255 255 / 0.13;
   --scroll-thumb-hover: 255 255 255 / 0.24;
@@ -171,43 +157,27 @@
   --glass-blur: 24px;
 
   /* 白玻璃的侧壁：比纯白正面略深、偏冷，形成可见的厚度 */
-  --wall-rgb: 198 209 226;
-  --wall-a: 0.95;
-  --wall-deep: 150 163 184;
+  --wall-rgb: 238 245 253;
+  --wall-a: 0.96;
+  --wall-deep: 222 232 246;
   --bevel-rgb: 255 255 255;
 
   --lift-1:
-    0 1px 0 0 rgb(var(--wall-rgb) / 0.62),
-    0 2px 0 0 rgb(var(--wall-rgb) / 0.4);
-  --lift-2:
-    0 1px 0 0 rgb(0 0 0 / 0.16),
-    0 2px 1px 0 rgb(var(--wall-rgb) / 0.98),
-    0 3px 1.5px 0 rgb(var(--wall-rgb) / 0.9),
-    0 4px 2px 0 rgb(var(--wall-rgb) / 0.66),
-    0 5px 3px 0 rgb(var(--wall-deep) / 0.5);
-  --lift-3:
-    0 1px 0 0 rgb(0 0 0 / 0.2),
-    0 2px 0 0 rgb(var(--wall-rgb) / 0.98),
-    0 3px 0 0 rgb(var(--wall-rgb) / 0.96),
-    0 4px 0 0 rgb(var(--wall-rgb) / 0.92),
-    0 5px 0 0 rgb(var(--wall-rgb) / 0.84),
-    0 6px 0 0 rgb(var(--wall-rgb) / 0.7),
-    0 7px 0 0 rgb(var(--wall-rgb) / 0.52),
-    0 8px 0 0 rgb(var(--wall-deep) / 0.75),
-    0 9px 0 0 rgb(var(--wall-deep) / 0.4);
-  --cast-1: 0 5px 10px -7px rgb(var(--halo) / 0.5);
+    0 1px 0 0 rgb(var(--wall-rgb) / 0.9),
+    0 2px 0 0 rgb(var(--wall-deep) / 0.4);
+  --cast-1: 0 4px 9px -6px rgb(var(--halo) / 0.35);
   --cast-2:
-    0 7px 9px -7px rgb(var(--halo) / 0.55),
-    0 18px 28px -16px rgb(var(--halo) / 0.3),
-    0 36px 58px -34px rgb(var(--halo) / 0.45);
+    0 6px 10px -7px rgb(var(--halo) / 0.34),
+    0 16px 26px -18px rgb(var(--halo) / 0.24),
+    0 34px 54px -36px rgb(var(--halo) / 0.32);
   --cast-3:
-    0 8px 10px -7px rgb(var(--halo) / 0.55),
-    0 22px 34px -18px rgb(var(--halo) / 0.32),
-    0 46px 78px -42px rgb(var(--halo) / 0.5);
+    0 7px 12px -8px rgb(var(--halo) / 0.35),
+    0 20px 32px -22px rgb(var(--halo) / 0.24),
+    0 42px 70px -44px rgb(var(--halo) / 0.32);
   --cast-hi:
-    0 12px 16px -9px rgb(var(--halo) / 0.6),
-    0 30px 44px -20px rgb(var(--halo) / 0.36),
-    0 60px 96px -46px rgb(var(--halo) / 0.55);
+    0 13px 18px -11px rgb(var(--halo) / 0.42),
+    0 28px 42px -24px rgb(var(--halo) / 0.28),
+    0 56px 88px -50px rgb(var(--halo) / 0.36);
 
   --scroll-thumb: 15 23 42 / 0.14;
   --scroll-thumb-hover: 15 23 42 / 0.26;
@@ -351,17 +321,18 @@
     );
   backdrop-filter: blur(var(--glass-blur)) saturate(180%);
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(180%);
-  border: 1px solid rgb(var(--edge));
+  /* 底边是实体侧壁，其余三边靠 ::before 断面的方向性亮边 */
+  --wall-h: 8px;
+  border: 1px solid transparent;
+  border-bottom: var(--wall-h) solid rgb(var(--wall-rgb));
+  background-clip: padding-box;
   box-shadow:
     inset 0 1px 0 rgb(var(--bevel-rgb) / calc(var(--sheen) * 1.75)),
     inset 0 2px 1px -1px rgb(var(--bevel-rgb) / calc(var(--sheen) * 0.55)),
     inset 0 5px 12px -7px rgb(var(--bevel-rgb) / calc(var(--sheen) * 0.4)),
-    inset 1px 0 0 rgb(var(--bevel-rgb) / calc(var(--sheen) * 0.32)),
-    inset -1px 0 0 rgb(var(--bevel-rgb) / calc(var(--sheen) * 0.18)),
     inset 0 -1px 0 rgb(0 0 0 / 0.32),
     inset 0 -4px 6px -4px rgb(0 0 0 / 0.55),
     inset 0 -28px 40px -34px rgb(0 0 0 / 0.6),
-    var(--lift-3),
     var(--cast-3);
   overflow: hidden;
 }
@@ -528,14 +499,15 @@
     linear-gradient(180deg, rgb(var(--panel-rgb) / calc(var(--panel-a-top) - 0.02)), rgb(var(--panel-rgb) / calc(var(--panel-a) + 0.02)));
   backdrop-filter: blur(var(--glass-blur)) saturate(170%);
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(170%);
-  border: 1px solid rgb(var(--edge));
+  --wall-h: 6px;
+  border: 1px solid transparent;
+  border-bottom: var(--wall-h) solid rgb(var(--wall-rgb));
+  background-clip: padding-box;
   box-shadow:
     inset 0 1px 0 rgb(var(--bevel-rgb) / calc(var(--sheen) * 1.6)),
     inset 0 2px 1px -1px rgb(var(--bevel-rgb) / calc(var(--sheen) * 0.5)),
-    inset 1px 0 0 rgb(var(--bevel-rgb) / calc(var(--sheen) * 0.24)),
     inset 0 -1px 0 rgb(0 0 0 / 0.26),
     inset 0 -3px 5px -4px rgb(0 0 0 / 0.45),
-    var(--lift-2),
     var(--cast-2);
 }
 
@@ -620,34 +592,28 @@
     );
   backdrop-filter: blur(var(--glass-blur)) saturate(180%);
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(180%);
-  border: 1px solid rgb(var(--edge));
-  box-shadow:
-    /* 顶边倒角：细亮线 + 向内渗透的一层光 */
-    inset 0 1px 0 rgb(var(--bevel-rgb) / calc(var(--sheen) * 1.75)),
-    inset 0 2px 1px -1px rgb(var(--bevel-rgb) / calc(var(--sheen) * 0.6)),
-    inset 0 4px 8px -5px rgb(var(--bevel-rgb) / calc(var(--sheen) * 0.45)),
-    /* 顶边下方的透镜带：光从玻璃边缘折射进来的柔和渐变 */
-    inset 0 16px 20px -18px rgb(var(--bevel-rgb) / calc(var(--sheen) * 0.75)),
-    /* 四周的边光：光从玻璃断面渗进来，是「有厚度」最直接的暗示 */
-    inset 0 0 20px 0 rgb(var(--bevel-rgb) / calc(var(--sheen) * 0.42)),
-    /* 倒角：3px 的斜面 + 1px 的折线，玻璃有了「断面」而不是一层膜 */
-    inset 0 0 0 3px rgb(0 0 0 / 0.2),
-    inset 0 0 0 4px rgb(var(--bevel-rgb) / calc(var(--sheen) * 0.55)),
-    /* 左右内壁反光，让玻璃有围合感而不是一张纸 */
-    inset 1px 0 0 rgb(var(--bevel-rgb) / calc(var(--sheen) * 0.34)),
-    inset -1px 0 0 rgb(var(--bevel-rgb) / calc(var(--sheen) * 0.18)),
-    /* 底部内壁转暗：玻璃越厚，底边越吃不到光 */
-    inset 0 -1px 0 rgb(0 0 0 / 0.3),
-    inset 0 -3px 5px -3px rgb(0 0 0 / 0.5),
-    inset 0 -20px 30px -26px rgb(0 0 0 / 0.55),
-    var(--lift-3),
-    var(--cast-3);
+  /* 板材厚度：三边留 1px 透明描边，底边是一条真正有宽度的实体侧壁。
+     浏览器会沿圆角把这条底边弯成连续的面，比叠 box-shadow 干净得多：
+     既不会出现台阶状灰边，也不会因半透明正面透色而发脏 */
+  --wall-h: 10px;
+  border: 1px solid transparent;
+  border-bottom: var(--wall-h) solid rgb(var(--wall-rgb));
+  background-clip: padding-box;
+  /* 正面倒角只保留「上亮下暗」两层，轮廓交给 ::before 断面 */
+  --panel-inset:
+    inset 0 1px 0 rgb(var(--bevel-rgb) / calc(var(--sheen) * 1.7)),
+    inset 0 2px 1px -1px rgb(var(--bevel-rgb) / calc(var(--sheen) * 0.55)),
+    inset 0 10px 16px -14px rgb(var(--bevel-rgb) / calc(var(--sheen) * 0.62)),
+    inset 0 -1px 0 rgb(0 0 0 / 0.2),
+    inset 0 -12px 20px -18px rgb(0 0 0 / 0.42);
+  box-shadow: var(--panel-inset), var(--cast-3);
   transition: transform var(--dur-slow) var(--ease), box-shadow var(--dur-slow) var(--ease),
     border-color var(--dur) var(--ease);
 }
 
-/* 玻璃断面：用 mask 抠出一圈 2px 的环，顶部最亮、向下衰减，
-   这一圈就是「板材的厚度」——1px 时看着像薄膜，2px 才有体积 */
+/* 玻璃断面：用 mask 抠出一圈 2px 的环。光从上方来，所以只有顶边是亮的，
+   左右两条边沿高度迅速衰减，底边几乎全暗——这样才像一块板材的切口，
+   而不是给卡片套了个金属边框 */
 .panel::before,
 .stat::before,
 .sidebar::before,
@@ -658,12 +624,12 @@
   border-radius: inherit;
   padding: 2px;
   background: linear-gradient(
-    168deg,
-    rgb(var(--bevel-rgb) / calc(var(--sheen) * 1.75)) 0%,
-    rgb(var(--bevel-rgb) / calc(var(--sheen) * 1.0)) 8%,
-    rgb(var(--bevel-rgb) / calc(var(--sheen) * 0.48)) 42%,
-    rgb(var(--bevel-rgb) / calc(var(--sheen) * 0.24)) 76%,
-    rgb(var(--bevel-rgb) / calc(var(--sheen) * 0.18)) 100%
+    180deg,
+    rgb(var(--bevel-rgb) / calc(var(--sheen) * 1.5)) 0%,
+    rgb(var(--bevel-rgb) / calc(var(--sheen) * 0.6)) 10%,
+    rgb(var(--bevel-rgb) / calc(var(--sheen) * 0.16)) 38%,
+    rgb(var(--bevel-rgb) / calc(var(--sheen) * 0.07)) 72%,
+    rgb(var(--bevel-rgb) / calc(var(--sheen) * 0.04)) 100%
   );
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
@@ -673,20 +639,35 @@
   z-index: 2;
 }
 
+/* 侧壁着色：底边这条实体再压一层竖向渐变，厚度才有明暗过渡，
+   否则就是一条平涂的色带，像贴上去的胶条 */
+.panel::after,
+.stat::after,
+.topbar::after,
+.save-bar::after {
+  content: '';
+  position: absolute;
+  left: -1px;
+  right: -1px;
+  bottom: calc(-1 * var(--wall-h));
+  height: var(--wall-h);
+  border-radius: 0 0 var(--r-lg) var(--r-lg);
+  background: linear-gradient(
+    180deg,
+    rgb(var(--wall-rgb) / 1) 0%,
+    rgb(var(--wall-rgb) / 0.9) 52%,
+    rgb(var(--wall-deep) / 1) 100%
+  );
+  /* 最底 1px 透光：光穿过板材底边，是「这是块料，不是贴纸」最有效的一笔 */
+  box-shadow: inset 0 -1px 0 rgb(var(--bevel-rgb) / calc(var(--sheen) * 0.42));
+  pointer-events: none;
+  z-index: 1;
+}
+
 .panel-hover:hover {
   transform: translateY(-2px);
   border-color: rgb(var(--edge-strong));
-  box-shadow:
-    inset 0 1px 0 rgb(var(--bevel-rgb) / calc(var(--sheen) * 1.75)),
-    inset 0 2px 1px -1px rgb(var(--bevel-rgb) / calc(var(--sheen) * 0.6)),
-    inset 0 4px 8px -5px rgb(var(--bevel-rgb) / calc(var(--sheen) * 0.45)),
-    inset 1px 0 0 rgb(var(--bevel-rgb) / calc(var(--sheen) * 0.34)),
-    inset -1px 0 0 rgb(var(--bevel-rgb) / calc(var(--sheen) * 0.18)),
-    inset 0 -1px 0 rgb(0 0 0 / 0.3),
-    inset 0 -3px 5px -3px rgb(0 0 0 / 0.5),
-    inset 0 -20px 30px -26px rgb(0 0 0 / 0.55),
-    var(--lift-3),
-    var(--cast-hi);
+  box-shadow: var(--panel-inset), var(--cast-hi);
 }
 
 .panel-quiet {
@@ -698,8 +679,8 @@
   border-radius: var(--r-md);
   box-shadow:
     inset 0 1px 0 rgb(var(--bevel-rgb) / calc(var(--sheen) * 0.55)),
-    0 1px 0 0 rgb(var(--wall-rgb) / calc(var(--wall-a) * 0.75)),
-    0 2px 0 0 rgb(var(--wall-rgb) / calc(var(--wall-a) * 0.4)),
+    0 1px 0 0 rgb(var(--wall-rgb) / calc(var(--wall-a) * 0.9)),
+    0 2px 0 0 rgb(var(--wall-deep) / calc(var(--wall-a) * 0.5)),
     var(--cast-1);
 }
 
@@ -758,7 +739,6 @@
 .stat {
   --accent: var(--c-emerald-400);
   position: relative;
-  overflow: hidden;
   padding: 1rem 1.05rem 0.95rem;
   border-radius: var(--r-lg);
   background:
@@ -779,42 +759,26 @@
     );
   backdrop-filter: blur(var(--glass-blur)) saturate(170%);
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(170%);
-  border: 1px solid rgb(var(--edge));
-  box-shadow:
-    inset 0 1px 0 rgb(var(--bevel-rgb) / calc(var(--sheen) * 1.75)),
+  --wall-h: 8px;
+  border: 1px solid transparent;
+  border-bottom: var(--wall-h) solid rgb(var(--wall-rgb));
+  background-clip: padding-box;
+  --stat-inset:
+    inset 0 1px 0 rgb(var(--bevel-rgb) / calc(var(--sheen) * 1.7)),
     inset 0 2px 1px -1px rgb(var(--bevel-rgb) / calc(var(--sheen) * 0.55)),
-    inset 0 4px 7px -5px rgb(var(--bevel-rgb) / calc(var(--sheen) * 0.4)),
-    inset 0 0 18px 0 rgb(var(--bevel-rgb) / calc(var(--sheen) * 0.38)),
-    inset 0 0 0 3px rgb(0 0 0 / 0.2),
-    inset 0 0 0 4px rgb(var(--bevel-rgb) / calc(var(--sheen) * 0.5)),
-    inset 1px 0 0 rgb(var(--bevel-rgb) / calc(var(--sheen) * 0.3)),
-    inset -1px 0 0 rgb(var(--bevel-rgb) / calc(var(--sheen) * 0.16)),
-    inset 0 -1px 0 rgb(0 0 0 / 0.28),
-    inset 0 -3px 5px -3px rgb(0 0 0 / 0.48),
+    inset 0 10px 16px -14px rgb(var(--bevel-rgb) / calc(var(--sheen) * 0.55)),
+    inset 0 -1px 0 rgb(0 0 0 / 0.18),
+    inset 0 -12px 20px -18px rgb(0 0 0 / 0.4),
     /* 底部透出一点主题色的内部余辉 */
-    inset 0 -16px 22px -20px rgb(var(--accent) / 0.22),
-    var(--lift-2),
-    var(--cast-2);
+    inset 0 -18px 24px -22px rgb(var(--accent) / 0.28);
+  box-shadow: var(--stat-inset), var(--cast-2);
   transition: transform var(--dur-slow) var(--ease), box-shadow var(--dur-slow) var(--ease),
     border-color var(--dur) var(--ease);
 }
 .stat:hover {
   transform: translateY(-3px);
   border-color: rgb(var(--edge-strong));
-  box-shadow:
-    inset 0 1px 0 rgb(var(--bevel-rgb) / calc(var(--sheen) * 1.75)),
-    inset 0 2px 1px -1px rgb(var(--bevel-rgb) / calc(var(--sheen) * 0.55)),
-    inset 0 4px 7px -5px rgb(var(--bevel-rgb) / calc(var(--sheen) * 0.4)),
-    inset 0 0 18px 0 rgb(var(--bevel-rgb) / calc(var(--sheen) * 0.38)),
-    inset 0 0 0 3px rgb(0 0 0 / 0.2),
-    inset 0 0 0 4px rgb(var(--bevel-rgb) / calc(var(--sheen) * 0.5)),
-    inset 1px 0 0 rgb(var(--bevel-rgb) / calc(var(--sheen) * 0.3)),
-    inset -1px 0 0 rgb(var(--bevel-rgb) / calc(var(--sheen) * 0.16)),
-    inset 0 -1px 0 rgb(0 0 0 / 0.28),
-    inset 0 -3px 5px -3px rgb(0 0 0 / 0.48),
-    inset 0 -16px 22px -20px rgb(var(--accent) / 0.22),
-    var(--lift-2),
-    var(--cast-hi);
+  box-shadow: var(--stat-inset), var(--cast-hi);
 }
 .stat-emerald {
   --accent: var(--c-emerald-400);
@@ -856,15 +820,16 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* 主题色标记：只是一个小色标，不做通栏高光，免得跟底部的侧壁抢戏 */
 .stat-bar {
   position: absolute;
   left: 1.05rem;
-  right: 1.05rem;
   bottom: 0;
+  width: 2.25rem;
   height: 2px;
   border-radius: 999px;
-  background: linear-gradient(90deg, rgb(var(--accent) / 0.8), transparent);
-  opacity: 0.65;
+  background: linear-gradient(90deg, rgb(var(--accent) / 0.85), rgb(var(--accent) / 0.1));
+  opacity: 0.55;
 }
 
 /* ==========================================================================
@@ -910,8 +875,7 @@
   transform: translateY(2px);
   box-shadow:
     inset 0 2px 5px -1px rgb(0 0 0 / 0.35),
-    inset 0 -1px 0 rgb(var(--bevel-rgb) / calc(var(--sheen) * 0.25)),
-    0 0 0 0 rgb(var(--wall-rgb) / 0.2);
+    inset 0 -1px 0 rgb(var(--bevel-rgb) / calc(var(--sheen) * 0.25));
 }
 .btn:disabled {
   opacity: 0.45;
@@ -1664,6 +1628,24 @@ button.htmx-request {
   background: linear-gradient(180deg, rgb(var(--c-rose-500) / 0.1), rgb(var(--c-rose-500) / 0.04));
   color: rgb(var(--c-rose-300));
 }
+/* 提示条的侧壁跟着自己的色调走，免得红/黄告警底下压一条蓝灰边 */
+.notice-rose {
+  --wall-rgb: 92 30 46;
+  --wall-deep: 58 18 30;
+}
+.notice-amber {
+  --wall-rgb: 96 66 20;
+  --wall-deep: 62 42 12;
+}
+[data-theme='light'] .notice-rose {
+  --wall-rgb: 233 196 205;
+  --wall-deep: 214 170 182;
+}
+[data-theme='light'] .notice-amber {
+  --wall-rgb: 238 219 186;
+  --wall-deep: 220 196 156;
+}
+
 .notice svg {
   width: 1rem;
   height: 1rem;
@@ -1687,13 +1669,15 @@ button.htmx-request {
   background: rgb(var(--panel-rgb) / calc(var(--panel-a-top) + 0.08));
   backdrop-filter: blur(var(--glass-blur)) saturate(180%);
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(180%);
-  border: 1px solid rgb(var(--edge-strong));
+  --wall-h: 8px;
+  border: 1px solid transparent;
+  border-bottom: var(--wall-h) solid rgb(var(--wall-rgb));
+  background-clip: padding-box;
   box-shadow:
     inset 0 1px 0 rgb(var(--bevel-rgb) / calc(var(--sheen) * 1.7)),
     inset 0 2px 1px -1px rgb(var(--bevel-rgb) / calc(var(--sheen) * 0.55)),
     inset 0 -1px 0 rgb(0 0 0 / 0.3),
     inset 0 -3px 5px -3px rgb(0 0 0 / 0.5),
-    var(--lift-3),
     var(--cast-3);
 }
 
