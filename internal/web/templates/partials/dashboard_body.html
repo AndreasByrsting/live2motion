@@ -1,5 +1,5 @@
 {{define "dashboard_body"}}
-<div class="space-y-3.5">
+<div class="flex flex-col gap-3.5">
 
   {{template "health_banner" (dict "Health" .D.Health)}}
 
@@ -68,7 +68,6 @@
       <div class="stat-meta">
         {{if .D.Scan.Active}}扫描中，已发现 {{.D.Scan.FilesSeen}} 个{{else}}已配对，等待转换{{end}}
       </div>
-      <div class="stat-bar"></div>
     </div>
 
     <div class="stat stat-sky">
@@ -76,9 +75,8 @@
         <span class="stat-label">处理中</span>
         <span class="dot {{if .D.Running}}bg-sky-400 animate-pulse{{else}}bg-slate-600{{end}}"></span>
       </div>
-      <div class="stat-value text-sky-300">{{.D.Jobs.Running}}</div>
+      <div class="stat-value text-slate-200">{{.D.Jobs.Running}}</div>
       <div class="stat-meta">并发上限 {{.D.Settings.Workers}}</div>
-      <div class="stat-bar"></div>
     </div>
 
     <div class="stat stat-emerald">
@@ -86,11 +84,10 @@
         <span class="stat-label">成功</span>
         <span class="dot bg-emerald-400"></span>
       </div>
-      <div class="stat-value text-emerald-300">{{.D.Jobs.Success}}</div>
+      <div class="stat-value text-slate-200">{{.D.Jobs.Success}}</div>
       <div class="stat-meta">
         产物 {{.D.Outputs}} 个{{if .D.Settings.IncludeUnconverted}} · 复制 {{.D.MirrorCount}}{{if .D.MirrorHeld}} · 观察中 {{.D.MirrorHeld}}{{end}}{{end}}
       </div>
-      <div class="stat-bar"></div>
     </div>
 
     <div class="stat stat-rose">
@@ -98,17 +95,16 @@
         <span class="stat-label">失败</span>
         <span class="dot bg-rose-400"></span>
       </div>
-      <div class="stat-value text-rose-300">{{.D.Jobs.Failed}}</div>
+      <div class="stat-value text-slate-200">{{.D.Jobs.Failed}}</div>
       <div class="stat-meta">
         {{if .D.Jobs.Skipped}}已跳过 {{.D.Jobs.Skipped}} 个{{else}}重试上限 {{.D.Settings.MaxRetries}} 次{{end}}
       </div>
-      <div class="stat-bar"></div>
     </div>
   </div>
 
-  <div class="grid grid-cols-1 xl:grid-cols-3 gap-3">
+  <div class="grid grid-cols-1 gap-3 xl:grid-cols-3">
     <!-- 转换队列 -->
-    <div class="panel xl:col-span-2 p-4 sm:p-5">
+    <div class="panel flex flex-col p-4 sm:p-5 xl:col-span-2">
       <div class="panel-head">
         <div>
           <h2 class="panel-title">转换队列</h2>
@@ -191,7 +187,7 @@
     </div>
 
     <!-- 侧栏：运行参数 + 高级操作 -->
-    <div class="space-y-3">
+    <div class="flex flex-col gap-3">
       <div class="panel p-4 sm:p-5">
         <div class="panel-head mb-3">
           <h2 class="panel-title">运行参数</h2>

@@ -15,15 +15,15 @@
       {{end}}
     </div>
 
-    <ul class="mt-2.5 space-y-2">
+    <ul class="mt-2 space-y-1.5">
       {{range .Health.Problems}}
-      <li class="border-l border-rose-400/30 pl-2.5">
+      <li>
         <div class="text-[0.72rem] text-slate-200">
           <span class="font-medium">{{.Name}}</span>
           <span class="text-slate-500"> · </span>
           <span class="text-slate-300">{{.Detail}}</span>
         </div>
-        {{if .Hint}}<div class="mt-0.5 text-[0.68rem] leading-relaxed opacity-75">{{.Hint}}</div>{{end}}
+        {{if .Hint}}<div class="mt-0.5 text-[0.7rem] leading-relaxed opacity-70">{{.Hint}}</div>{{end}}
       </li>
       {{end}}
     </ul>
