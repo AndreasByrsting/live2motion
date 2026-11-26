@@ -43,7 +43,7 @@
   --c-violet-400: 167 139 250;
 
   /* 画布 */
-  --canvas: 6 9 16;
+  --canvas: 10 14 24;
   --blob-1: 16 185 129;
   --blob-2: 34 211 238;
   --blob-3: 139 92 246;
@@ -54,9 +54,9 @@
   --glass-tint: 255 255 255;
   --glass-alpha: 0.062;
   --glass-strong: 0.09;
-  --panel-rgb: 21 29 44;
-  --panel-a: 0.62;
-  --panel-a-top: 0.74;
+  --panel-rgb: 24 33 50;
+  --panel-a: 0.72;
+  --panel-a-top: 0.84;
   --edge: 255 255 255 / 0.13;
   --edge-strong: 255 255 255 / 0.2;
   --sheen: 0.2;
@@ -64,6 +64,46 @@
   --halo: 0 0 0;
   --depth: 0.55;
   --glass-blur: 28px;
+
+  /* 玻璃厚度：侧壁受环境光，比半透明的正面更亮；越往下越暗 */
+  --wall-rgb: 40 54 76;
+  --wall-a: 0.9;
+  --wall-deep: 16 23 36;
+  --bevel-rgb: 255 255 255;
+
+  /* 层高：侧壁（厚度）+ 四种落地投影，组件统一复用 */
+  --lift-1:
+    0 1px 0 0 rgb(var(--wall-rgb) / 0.52),
+    0 2px 0 0 rgb(var(--wall-rgb) / 0.3);
+  --lift-2:
+    0 1px 0 0 rgb(0 0 0 / 0.42),
+    0 2px 1px 0 rgb(var(--wall-rgb) / 0.95),
+    0 3px 1.5px 0 rgb(var(--wall-rgb) / 0.8),
+    0 4px 2px 0 rgb(var(--wall-rgb) / 0.56),
+    0 5px 3px 0 rgb(var(--wall-deep) / 0.62);
+  --lift-3:
+    0 1px 0 0 rgb(0 0 0 / 0.5),
+    0 2px 0 0 rgb(var(--wall-rgb) / 0.96),
+    0 3px 0 0 rgb(var(--wall-rgb) / 0.93),
+    0 4px 0 0 rgb(var(--wall-rgb) / 0.88),
+    0 5px 0 0 rgb(var(--wall-rgb) / 0.8),
+    0 6px 0 0 rgb(var(--wall-rgb) / 0.68),
+    0 7px 0 0 rgb(var(--wall-rgb) / 0.52),
+    0 8px 0 0 rgb(var(--wall-deep) / 0.85),
+    0 9px 0 0 rgb(var(--wall-deep) / 0.55);
+  --cast-1: 0 5px 10px -7px rgb(var(--halo) / 0.9);
+  --cast-2:
+    0 7px 9px -7px rgb(var(--halo) / 1),
+    0 18px 28px -16px rgb(var(--halo) / 0.55),
+    0 36px 58px -34px rgb(var(--halo) / 0.9);
+  --cast-3:
+    0 8px 10px -7px rgb(var(--halo) / 1),
+    0 22px 34px -18px rgb(var(--halo) / 0.6),
+    0 46px 78px -42px rgb(var(--halo) / 0.95);
+  --cast-hi:
+    0 12px 16px -9px rgb(var(--halo) / 1),
+    0 30px 44px -20px rgb(var(--halo) / 0.66),
+    0 60px 96px -46px rgb(var(--halo) / 1);
 
   --scroll-thumb: 255 255 255 / 0.13;
   --scroll-thumb-hover: 255 255 255 / 0.24;
@@ -129,6 +169,45 @@
   --halo: 30 41 59;
   --depth: 0.26;
   --glass-blur: 24px;
+
+  /* 白玻璃的侧壁：比纯白正面略深、偏冷，形成可见的厚度 */
+  --wall-rgb: 198 209 226;
+  --wall-a: 0.95;
+  --wall-deep: 150 163 184;
+  --bevel-rgb: 255 255 255;
+
+  --lift-1:
+    0 1px 0 0 rgb(var(--wall-rgb) / 0.62),
+    0 2px 0 0 rgb(var(--wall-rgb) / 0.4);
+  --lift-2:
+    0 1px 0 0 rgb(0 0 0 / 0.16),
+    0 2px 1px 0 rgb(var(--wall-rgb) / 0.98),
+    0 3px 1.5px 0 rgb(var(--wall-rgb) / 0.9),
+    0 4px 2px 0 rgb(var(--wall-rgb) / 0.66),
+    0 5px 3px 0 rgb(var(--wall-deep) / 0.5);
+  --lift-3:
+    0 1px 0 0 rgb(0 0 0 / 0.2),
+    0 2px 0 0 rgb(var(--wall-rgb) / 0.98),
+    0 3px 0 0 rgb(var(--wall-rgb) / 0.96),
+    0 4px 0 0 rgb(var(--wall-rgb) / 0.92),
+    0 5px 0 0 rgb(var(--wall-rgb) / 0.84),
+    0 6px 0 0 rgb(var(--wall-rgb) / 0.7),
+    0 7px 0 0 rgb(var(--wall-rgb) / 0.52),
+    0 8px 0 0 rgb(var(--wall-deep) / 0.75),
+    0 9px 0 0 rgb(var(--wall-deep) / 0.4);
+  --cast-1: 0 5px 10px -7px rgb(var(--halo) / 0.5);
+  --cast-2:
+    0 7px 9px -7px rgb(var(--halo) / 0.55),
+    0 18px 28px -16px rgb(var(--halo) / 0.3),
+    0 36px 58px -34px rgb(var(--halo) / 0.45);
+  --cast-3:
+    0 8px 10px -7px rgb(var(--halo) / 0.55),
+    0 22px 34px -18px rgb(var(--halo) / 0.32),
+    0 46px 78px -42px rgb(var(--halo) / 0.5);
+  --cast-hi:
+    0 12px 16px -9px rgb(var(--halo) / 0.6),
+    0 30px 44px -20px rgb(var(--halo) / 0.36),
+    0 60px 96px -46px rgb(var(--halo) / 0.55);
 
   --scroll-thumb: 15 23 42 / 0.14;
   --scroll-thumb-hover: 15 23 42 / 0.26;
@@ -263,14 +342,27 @@
   flex-shrink: 0;
   border-radius: var(--r-xl);
   background:
-    linear-gradient(180deg, rgb(var(--panel-rgb) / calc(var(--panel-a-top) + 0.04)), rgb(var(--panel-rgb) / calc(var(--panel-a) + 0.04)) 55%);
+    radial-gradient(120% 40% at 50% -10%, rgb(255 255 255 / calc(var(--sheen) * 0.32)), transparent 60%),
+    linear-gradient(
+      180deg,
+      rgb(var(--panel-rgb) / calc(var(--panel-a-top) + 0.04)) 0%,
+      rgb(var(--panel-rgb) / calc(var(--panel-a) + 0.04)) 58%,
+      rgb(var(--panel-rgb) / calc(var(--panel-a) + 0.09)) 100%
+    );
   backdrop-filter: blur(var(--glass-blur)) saturate(180%);
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(180%);
   border: 1px solid rgb(var(--edge));
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / var(--sheen)),
-    inset 0 -1px 0 rgb(0 0 0 / 0.22),
-    0 24px 60px -32px rgb(var(--halo) / var(--depth));
+    inset 0 1px 0 rgb(var(--bevel-rgb) / calc(var(--sheen) * 1.75)),
+    inset 0 2px 1px -1px rgb(var(--bevel-rgb) / calc(var(--sheen) * 0.55)),
+    inset 0 5px 12px -7px rgb(var(--bevel-rgb) / calc(var(--sheen) * 0.4)),
+    inset 1px 0 0 rgb(var(--bevel-rgb) / calc(var(--sheen) * 0.32)),
+    inset -1px 0 0 rgb(var(--bevel-rgb) / calc(var(--sheen) * 0.18)),
+    inset 0 -1px 0 rgb(0 0 0 / 0.32),
+    inset 0 -4px 6px -4px rgb(0 0 0 / 0.55),
+    inset 0 -28px 40px -34px rgb(0 0 0 / 0.6),
+    var(--lift-3),
+    var(--cast-3);
   overflow: hidden;
 }
 
@@ -431,13 +523,20 @@
   padding: 0.55rem 0.9rem 0.55rem 1.15rem;
   margin-bottom: 1rem;
   border-radius: var(--r-lg);
-  background: rgb(var(--panel-rgb) / calc(var(--panel-a-top) - 0.04));
+  background:
+    radial-gradient(110% 120% at 8% -40%, rgb(255 255 255 / calc(var(--sheen) * 0.3)), transparent 58%),
+    linear-gradient(180deg, rgb(var(--panel-rgb) / calc(var(--panel-a-top) - 0.02)), rgb(var(--panel-rgb) / calc(var(--panel-a) + 0.02)));
   backdrop-filter: blur(var(--glass-blur)) saturate(170%);
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(170%);
   border: 1px solid rgb(var(--edge));
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / var(--sheen-soft)),
-    0 18px 40px -34px rgb(var(--halo) / var(--depth));
+    inset 0 1px 0 rgb(var(--bevel-rgb) / calc(var(--sheen) * 1.6)),
+    inset 0 2px 1px -1px rgb(var(--bevel-rgb) / calc(var(--sheen) * 0.5)),
+    inset 1px 0 0 rgb(var(--bevel-rgb) / calc(var(--sheen) * 0.24)),
+    inset 0 -1px 0 rgb(0 0 0 / 0.26),
+    inset 0 -3px 5px -4px rgb(0 0 0 / 0.45),
+    var(--lift-2),
+    var(--cast-2);
 }
 
 .topbar-title {
@@ -493,68 +592,133 @@
 .panel {
   position: relative;
   border-radius: var(--r-lg);
+  /* 正面：顶部落光 + 斜向反射条 + 底部因光程变长而压暗 */
   background:
-    radial-gradient(130% 90% at 50% -30%, rgb(255 255 255 / calc(var(--sheen) * 0.55)), transparent 58%),
-    linear-gradient(180deg, rgb(var(--panel-rgb) / var(--panel-a-top)), rgb(var(--panel-rgb) / var(--panel-a)) 62%);
+    /* 主反射：一条从左上斜向右下的高光带 */
+    linear-gradient(
+      107deg,
+      transparent 12%,
+      rgb(255 255 255 / calc(var(--sheen) * 0.18)) 24%,
+      rgb(255 255 255 / calc(var(--sheen) * 0.26)) 30%,
+      transparent 42%
+    ),
+    /* 副反射：右下角一抹很淡的返光 */
+    linear-gradient(
+      300deg,
+      transparent 66%,
+      rgb(255 255 255 / calc(var(--sheen) * 0.1)) 82%,
+      transparent 94%
+    ),
+    /* 边缘致密：越靠边材料越厚，颜色越沉 */
+    radial-gradient(130% 118% at 50% 46%, transparent 58%, rgb(0 0 0 / 0.16) 100%),
+    radial-gradient(120% 76% at 50% -16%, rgb(255 255 255 / calc(var(--sheen) * 0.5)), transparent 55%),
+    linear-gradient(
+      180deg,
+      rgb(var(--panel-rgb) / var(--panel-a-top)) 0%,
+      rgb(var(--panel-rgb) / var(--panel-a)) 58%,
+      rgb(var(--panel-rgb) / calc(var(--panel-a) + 0.07)) 100%
+    );
   backdrop-filter: blur(var(--glass-blur)) saturate(180%);
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(180%);
   border: 1px solid rgb(var(--edge));
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / var(--sheen)),
-    inset 0 -1px 0 rgb(0 0 0 / 0.14),
-    0 2px 4px -2px rgb(var(--halo) / calc(var(--depth) * 0.5)),
-    0 26px 50px -34px rgb(var(--halo) / var(--depth));
+    /* 顶边倒角：细亮线 + 向内渗透的一层光 */
+    inset 0 1px 0 rgb(var(--bevel-rgb) / calc(var(--sheen) * 1.75)),
+    inset 0 2px 1px -1px rgb(var(--bevel-rgb) / calc(var(--sheen) * 0.6)),
+    inset 0 4px 8px -5px rgb(var(--bevel-rgb) / calc(var(--sheen) * 0.45)),
+    /* 顶边下方的透镜带：光从玻璃边缘折射进来的柔和渐变 */
+    inset 0 16px 20px -18px rgb(var(--bevel-rgb) / calc(var(--sheen) * 0.75)),
+    /* 四周的边光：光从玻璃断面渗进来，是「有厚度」最直接的暗示 */
+    inset 0 0 20px 0 rgb(var(--bevel-rgb) / calc(var(--sheen) * 0.42)),
+    /* 倒角：3px 的斜面 + 1px 的折线，玻璃有了「断面」而不是一层膜 */
+    inset 0 0 0 3px rgb(0 0 0 / 0.2),
+    inset 0 0 0 4px rgb(var(--bevel-rgb) / calc(var(--sheen) * 0.55)),
+    /* 左右内壁反光，让玻璃有围合感而不是一张纸 */
+    inset 1px 0 0 rgb(var(--bevel-rgb) / calc(var(--sheen) * 0.34)),
+    inset -1px 0 0 rgb(var(--bevel-rgb) / calc(var(--sheen) * 0.18)),
+    /* 底部内壁转暗：玻璃越厚，底边越吃不到光 */
+    inset 0 -1px 0 rgb(0 0 0 / 0.3),
+    inset 0 -3px 5px -3px rgb(0 0 0 / 0.5),
+    inset 0 -20px 30px -26px rgb(0 0 0 / 0.55),
+    var(--lift-3),
+    var(--cast-3);
   transition: transform var(--dur-slow) var(--ease), box-shadow var(--dur-slow) var(--ease),
-    border-color var(--dur) var(--ease), background-color var(--dur) var(--ease);
+    border-color var(--dur) var(--ease);
 }
 
-/* 玻璃边缘的高光：用 mask 抠出 1px 环，随主题一起变 */
-.panel::before {
+/* 玻璃断面：用 mask 抠出一圈 2px 的环，顶部最亮、向下衰减，
+   这一圈就是「板材的厚度」——1px 时看着像薄膜，2px 才有体积 */
+.panel::before,
+.stat::before,
+.sidebar::before,
+.topbar::before {
   content: '';
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  padding: 1px;
+  padding: 2px;
   background: linear-gradient(
-    140deg,
-    rgb(255 255 255 / calc(var(--sheen) * 1.6)) 0%,
-    rgb(255 255 255 / 0) 32%,
-    rgb(255 255 255 / 0) 68%,
-    rgb(255 255 255 / calc(var(--sheen) * 0.5)) 100%
+    168deg,
+    rgb(var(--bevel-rgb) / calc(var(--sheen) * 1.75)) 0%,
+    rgb(var(--bevel-rgb) / calc(var(--sheen) * 1.0)) 8%,
+    rgb(var(--bevel-rgb) / calc(var(--sheen) * 0.48)) 42%,
+    rgb(var(--bevel-rgb) / calc(var(--sheen) * 0.24)) 76%,
+    rgb(var(--bevel-rgb) / calc(var(--sheen) * 0.18)) 100%
   );
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   mask-composite: exclude;
   pointer-events: none;
+  z-index: 2;
 }
 
 .panel-hover:hover {
-  transform: translateY(-3px);
+  transform: translateY(-2px);
   border-color: rgb(var(--edge-strong));
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / var(--sheen)),
-    inset 0 -1px 0 rgb(0 0 0 / 0.14),
-    0 30px 60px -34px rgb(var(--halo) / calc(var(--depth) * 1.25));
+    inset 0 1px 0 rgb(var(--bevel-rgb) / calc(var(--sheen) * 1.75)),
+    inset 0 2px 1px -1px rgb(var(--bevel-rgb) / calc(var(--sheen) * 0.6)),
+    inset 0 4px 8px -5px rgb(var(--bevel-rgb) / calc(var(--sheen) * 0.45)),
+    inset 1px 0 0 rgb(var(--bevel-rgb) / calc(var(--sheen) * 0.34)),
+    inset -1px 0 0 rgb(var(--bevel-rgb) / calc(var(--sheen) * 0.18)),
+    inset 0 -1px 0 rgb(0 0 0 / 0.3),
+    inset 0 -3px 5px -3px rgb(0 0 0 / 0.5),
+    inset 0 -20px 30px -26px rgb(0 0 0 / 0.55),
+    var(--lift-3),
+    var(--cast-hi);
 }
 
 .panel-quiet {
-  background: rgb(var(--glass-tint) / calc(var(--glass-alpha) * 0.7));
+  background:
+    linear-gradient(180deg, rgb(var(--panel-rgb) / calc(var(--panel-a) * 0.9)), rgb(var(--panel-rgb) / calc(var(--panel-a) * 0.75)));
   backdrop-filter: blur(18px) saturate(150%);
   -webkit-backdrop-filter: blur(18px) saturate(150%);
   border: 1px solid rgb(var(--edge));
   border-radius: var(--r-md);
+  box-shadow:
+    inset 0 1px 0 rgb(var(--bevel-rgb) / calc(var(--sheen) * 0.55)),
+    0 1px 0 0 rgb(var(--wall-rgb) / calc(var(--wall-a) * 0.75)),
+    0 2px 0 0 rgb(var(--wall-rgb) / calc(var(--wall-a) * 0.4)),
+    var(--cast-1);
 }
 
+/* 内凹容器：与凸起的玻璃板形成明确的方向对比 */
 .panel-inset {
   background: rgb(var(--canvas) / 0.55);
   border: 1px solid rgb(var(--edge));
   border-radius: var(--r-md);
-  box-shadow: inset 0 2px 10px rgb(0 0 0 / 0.16);
+  box-shadow:
+    inset 0 2px 4px -1px rgb(0 0 0 / 0.32),
+    inset 0 10px 20px -18px rgb(0 0 0 / 0.45),
+    0 1px 0 rgb(var(--bevel-rgb) / calc(var(--sheen) * 0.4));
 }
 [data-theme='light'] .panel-inset {
   background: rgb(255 255 255 / 0.5);
-  box-shadow: inset 0 1px 6px rgb(15 23 42 / 0.06);
+  box-shadow:
+    inset 0 2px 4px -1px rgb(15 23 42 / 0.1),
+    inset 0 10px 18px -16px rgb(15 23 42 / 0.12),
+    0 1px 0 rgb(255 255 255 / 0.9);
 }
 
 .panel-head {
@@ -595,17 +759,42 @@
   --accent: var(--c-emerald-400);
   position: relative;
   overflow: hidden;
-  padding: 1rem 1.05rem 0.9rem;
+  padding: 1rem 1.05rem 0.95rem;
   border-radius: var(--r-lg);
   background:
-    radial-gradient(90% 70% at 82% -12%, rgb(var(--accent) / 0.22), transparent 62%),
-    linear-gradient(180deg, rgb(var(--panel-rgb) / var(--panel-a-top)), rgb(var(--panel-rgb) / var(--panel-a)));
+    radial-gradient(95% 74% at 84% -14%, rgb(var(--accent) / 0.24), transparent 62%),
+    linear-gradient(
+      107deg,
+      transparent 14%,
+      rgb(255 255 255 / calc(var(--sheen) * 0.16)) 26%,
+      rgb(255 255 255 / calc(var(--sheen) * 0.22)) 32%,
+      transparent 44%
+    ),
+    radial-gradient(130% 118% at 50% 46%, transparent 58%, rgb(0 0 0 / 0.16) 100%),
+    linear-gradient(
+      180deg,
+      rgb(var(--panel-rgb) / var(--panel-a-top)) 0%,
+      rgb(var(--panel-rgb) / var(--panel-a)) 60%,
+      rgb(var(--panel-rgb) / calc(var(--panel-a) + 0.07)) 100%
+    );
   backdrop-filter: blur(var(--glass-blur)) saturate(170%);
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(170%);
   border: 1px solid rgb(var(--edge));
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / var(--sheen)),
-    0 20px 44px -34px rgb(var(--halo) / var(--depth));
+    inset 0 1px 0 rgb(var(--bevel-rgb) / calc(var(--sheen) * 1.75)),
+    inset 0 2px 1px -1px rgb(var(--bevel-rgb) / calc(var(--sheen) * 0.55)),
+    inset 0 4px 7px -5px rgb(var(--bevel-rgb) / calc(var(--sheen) * 0.4)),
+    inset 0 0 18px 0 rgb(var(--bevel-rgb) / calc(var(--sheen) * 0.38)),
+    inset 0 0 0 3px rgb(0 0 0 / 0.2),
+    inset 0 0 0 4px rgb(var(--bevel-rgb) / calc(var(--sheen) * 0.5)),
+    inset 1px 0 0 rgb(var(--bevel-rgb) / calc(var(--sheen) * 0.3)),
+    inset -1px 0 0 rgb(var(--bevel-rgb) / calc(var(--sheen) * 0.16)),
+    inset 0 -1px 0 rgb(0 0 0 / 0.28),
+    inset 0 -3px 5px -3px rgb(0 0 0 / 0.48),
+    /* 底部透出一点主题色的内部余辉 */
+    inset 0 -16px 22px -20px rgb(var(--accent) / 0.22),
+    var(--lift-2),
+    var(--cast-2);
   transition: transform var(--dur-slow) var(--ease), box-shadow var(--dur-slow) var(--ease),
     border-color var(--dur) var(--ease);
 }
@@ -613,8 +802,19 @@
   transform: translateY(-3px);
   border-color: rgb(var(--edge-strong));
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / var(--sheen)),
-    0 26px 54px -32px rgb(var(--halo) / calc(var(--depth) * 1.2));
+    inset 0 1px 0 rgb(var(--bevel-rgb) / calc(var(--sheen) * 1.75)),
+    inset 0 2px 1px -1px rgb(var(--bevel-rgb) / calc(var(--sheen) * 0.55)),
+    inset 0 4px 7px -5px rgb(var(--bevel-rgb) / calc(var(--sheen) * 0.4)),
+    inset 0 0 18px 0 rgb(var(--bevel-rgb) / calc(var(--sheen) * 0.38)),
+    inset 0 0 0 3px rgb(0 0 0 / 0.2),
+    inset 0 0 0 4px rgb(var(--bevel-rgb) / calc(var(--sheen) * 0.5)),
+    inset 1px 0 0 rgb(var(--bevel-rgb) / calc(var(--sheen) * 0.3)),
+    inset -1px 0 0 rgb(var(--bevel-rgb) / calc(var(--sheen) * 0.16)),
+    inset 0 -1px 0 rgb(0 0 0 / 0.28),
+    inset 0 -3px 5px -3px rgb(0 0 0 / 0.48),
+    inset 0 -16px 22px -20px rgb(var(--accent) / 0.22),
+    var(--lift-2),
+    var(--cast-hi);
 }
 .stat-emerald {
   --accent: var(--c-emerald-400);
@@ -678,23 +878,40 @@
   padding: 0.45rem 0.8rem;
   border-radius: 0.65rem;
   border: 1px solid rgb(var(--edge));
-  background: rgb(var(--glass-tint) / calc(var(--glass-alpha) * 1.8));
+  background:
+    linear-gradient(180deg, rgb(var(--glass-tint) / calc(var(--glass-alpha) * 2.6)), rgb(var(--glass-tint) / calc(var(--glass-alpha) * 1.5)));
   color: rgb(var(--c-slate-300));
   font-size: 0.75rem;
   font-weight: 500;
   line-height: 1.2;
   white-space: nowrap;
   cursor: pointer;
-  transition: transform 0.16s var(--ease), background-color var(--dur) var(--ease),
-    border-color var(--dur) var(--ease), color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+  box-shadow:
+    inset 0 1px 0 rgb(var(--bevel-rgb) / calc(var(--sheen) * 0.85)),
+    inset 0 -1px 0 rgb(0 0 0 / 0.2),
+    var(--lift-1),
+    var(--cast-1);
+  transition: transform 0.14s var(--ease), background-color var(--dur) var(--ease),
+    border-color var(--dur) var(--ease), color var(--dur) var(--ease), box-shadow 0.14s var(--ease);
 }
 .btn:hover {
-  background: rgb(var(--glass-tint) / calc(var(--glass-alpha) * 3));
+  background:
+    linear-gradient(180deg, rgb(var(--glass-tint) / calc(var(--glass-alpha) * 3.6)), rgb(var(--glass-tint) / calc(var(--glass-alpha) * 2.2)));
   border-color: rgb(var(--edge-strong));
   color: rgb(var(--c-slate-200));
+  box-shadow:
+    inset 0 1px 0 rgb(var(--bevel-rgb) / calc(var(--sheen) * 1)),
+    inset 0 -1px 0 rgb(0 0 0 / 0.2),
+    var(--lift-1),
+    0 8px 14px -7px rgb(var(--halo) / 0.9);
 }
+/* 按下时玻璃压下去：侧壁消失，正面转为内凹 */
 .btn:active {
-  transform: scale(0.975);
+  transform: translateY(2px);
+  box-shadow:
+    inset 0 2px 5px -1px rgb(0 0 0 / 0.35),
+    inset 0 -1px 0 rgb(var(--bevel-rgb) / calc(var(--sheen) * 0.25)),
+    0 0 0 0 rgb(var(--wall-rgb) / 0.2);
 }
 .btn:disabled {
   opacity: 0.45;
@@ -702,50 +919,84 @@
 }
 
 .btn-primary {
-  border-color: rgb(var(--c-emerald-400) / 0.42);
+  border-color: rgb(var(--c-emerald-400) / 0.45);
   background:
-    linear-gradient(180deg, rgb(var(--c-emerald-400) / 0.3), rgb(var(--c-emerald-500) / 0.2));
+    radial-gradient(120% 90% at 50% -30%, rgb(255 255 255 / 0.18), transparent 60%),
+    linear-gradient(180deg, rgb(var(--c-emerald-400) / 0.36), rgb(var(--c-emerald-500) / 0.2));
   color: rgb(var(--c-emerald-300));
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.22),
-    0 14px 26px -18px rgb(var(--c-emerald-400) / 0.9);
+    inset 0 1px 0 rgb(255 255 255 / 0.3),
+    inset 0 -1px 0 rgb(0 0 0 / 0.25),
+    0 1px 0 0 rgb(4 60 46 / 0.85),
+    0 2px 0 0 rgb(4 60 46 / 0.6),
+    0 3px 0 0 rgb(4 60 46 / 0.35),
+    0 6px 16px -8px rgb(var(--c-emerald-400) / 0.85);
 }
 .btn-primary:hover {
-  background: linear-gradient(180deg, rgb(var(--c-emerald-400) / 0.42), rgb(var(--c-emerald-500) / 0.26));
-  border-color: rgb(var(--c-emerald-400) / 0.6);
+  background:
+    radial-gradient(120% 90% at 50% -30%, rgb(255 255 255 / 0.22), transparent 60%),
+    linear-gradient(180deg, rgb(var(--c-emerald-400) / 0.48), rgb(var(--c-emerald-500) / 0.28));
+  border-color: rgb(var(--c-emerald-400) / 0.62);
   color: rgb(var(--c-emerald-300));
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.28),
-    0 18px 30px -18px rgb(var(--c-emerald-400) / 1);
+    inset 0 1px 0 rgb(255 255 255 / 0.34),
+    inset 0 -1px 0 rgb(0 0 0 / 0.25),
+    0 2px 0 0 rgb(4 60 46 / 0.85),
+    0 3px 0 0 rgb(4 60 46 / 0.55),
+    0 4px 0 0 rgb(4 60 46 / 0.3),
+    0 9px 20px -9px rgb(var(--c-emerald-400) / 1);
+}
+.btn-primary:active {
+  box-shadow:
+    inset 0 2px 6px -1px rgb(0 0 0 / 0.4),
+    inset 0 -1px 0 rgb(255 255 255 / 0.14),
+    0 6px 16px -10px rgb(var(--c-emerald-400) / 0.7);
 }
 
 .btn-ghost {
-  background: rgb(var(--glass-tint) / calc(var(--glass-alpha) * 1.1));
+  background: rgb(var(--glass-tint) / calc(var(--glass-alpha) * 1.3));
   color: rgb(var(--c-slate-400));
+  box-shadow:
+    inset 0 1px 0 rgb(var(--bevel-rgb) / calc(var(--sheen) * 0.5)),
+    inset 0 -1px 0 rgb(0 0 0 / 0.16),
+    var(--lift-1),
+    var(--cast-1);
 }
 .btn-ghost:hover {
   color: rgb(var(--c-slate-200));
 }
 
 .btn-warn {
-  border-color: rgb(var(--c-amber-400) / 0.4);
-  background: rgb(var(--c-amber-500) / 0.14);
+  border-color: rgb(var(--c-amber-400) / 0.42);
+  background: linear-gradient(180deg, rgb(var(--c-amber-500) / 0.2), rgb(var(--c-amber-500) / 0.12));
   color: rgb(var(--c-amber-300));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.2),
+    inset 0 -1px 0 rgb(0 0 0 / 0.22),
+    0 1px 0 0 rgb(80 50 4 / 0.7),
+    0 2px 0 0 rgb(80 50 4 / 0.45),
+    0 5px 12px -7px rgb(var(--c-amber-400) / 0.8);
 }
 .btn-warn:hover {
-  background: rgb(var(--c-amber-500) / 0.22);
-  border-color: rgb(var(--c-amber-400) / 0.55);
+  background: linear-gradient(180deg, rgb(var(--c-amber-500) / 0.28), rgb(var(--c-amber-500) / 0.16));
+  border-color: rgb(var(--c-amber-400) / 0.58);
   color: rgb(var(--c-amber-300));
 }
 
 .btn-danger {
-  border-color: rgb(var(--c-rose-400) / 0.35);
-  background: rgb(var(--c-rose-500) / 0.12);
+  border-color: rgb(var(--c-rose-400) / 0.38);
+  background: linear-gradient(180deg, rgb(var(--c-rose-500) / 0.18), rgb(var(--c-rose-500) / 0.1));
   color: rgb(var(--c-rose-300));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.18),
+    inset 0 -1px 0 rgb(0 0 0 / 0.22),
+    0 1px 0 0 rgb(76 5 25 / 0.7),
+    0 2px 0 0 rgb(76 5 25 / 0.45),
+    0 5px 12px -7px rgb(var(--c-rose-400) / 0.75);
 }
 .btn-danger:hover {
-  background: rgb(var(--c-rose-500) / 0.2);
-  border-color: rgb(var(--c-rose-400) / 0.5);
+  background: linear-gradient(180deg, rgb(var(--c-rose-500) / 0.26), rgb(var(--c-rose-500) / 0.14));
+  border-color: rgb(var(--c-rose-400) / 0.55);
   color: rgb(var(--c-rose-300));
 }
 
@@ -822,9 +1073,15 @@
   padding: 0.3rem 0.6rem;
   border-radius: 0.6rem;
   border: 1px solid rgb(var(--edge));
-  background: rgb(var(--glass-tint) / calc(var(--glass-alpha) * 1.4));
+  background:
+    linear-gradient(180deg, rgb(var(--glass-tint) / calc(var(--glass-alpha) * 2)), rgb(var(--glass-tint) / calc(var(--glass-alpha) * 1.2)));
   font-size: 0.7rem;
   color: rgb(var(--c-slate-400));
+  box-shadow:
+    inset 0 1px 0 rgb(var(--bevel-rgb) / calc(var(--sheen) * 0.6)),
+    inset 0 -1px 0 rgb(0 0 0 / 0.16),
+    var(--lift-1),
+    var(--cast-1);
 }
 
 .dot {
@@ -1046,7 +1303,10 @@
 .seg-active {
   color: rgb(var(--c-emerald-300));
   background: rgb(var(--c-emerald-400) / 0.14);
-  box-shadow: inset 0 0 0 1px rgb(var(--c-emerald-400) / 0.22);
+  box-shadow:
+    inset 0 1px 3px rgb(0 0 0 / 0.28),
+    inset 0 0 0 1px rgb(var(--c-emerald-400) / 0.28),
+    0 1px 0 rgb(var(--bevel-rgb) / calc(var(--sheen) * 0.3));
 }
 
 /* ==========================================================================
@@ -1380,13 +1640,24 @@ button.htmx-request {
   font-size: 0.72rem;
   line-height: 1.6;
   border: 1px solid rgb(var(--edge));
-  background: rgb(var(--glass-tint) / calc(var(--glass-alpha) * 1.2));
+  background:
+    linear-gradient(180deg, rgb(var(--glass-tint) / calc(var(--glass-alpha) * 2)), rgb(var(--glass-tint) / calc(var(--glass-alpha) * 1.1)));
   color: rgb(var(--c-slate-400));
+  box-shadow:
+    inset 0 1px 0 rgb(var(--bevel-rgb) / calc(var(--sheen) * 0.55)),
+    inset 0 -1px 0 rgb(0 0 0 / 0.14),
+    var(--lift-1),
+    var(--cast-1);
 }
 .notice-amber {
-  border-color: rgb(var(--c-amber-400) / 0.28);
-  background: rgb(var(--c-amber-500) / 0.08);
+  border-color: rgb(var(--c-amber-400) / 0.3);
+  background: linear-gradient(180deg, rgb(var(--c-amber-500) / 0.13), rgb(var(--c-amber-500) / 0.07));
   color: rgb(var(--c-amber-300));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.16),
+    inset 0 -1px 0 rgb(0 0 0 / 0.16),
+    0 1px 0 0 rgb(80 50 4 / 0.5),
+    0 4px 10px -7px rgb(var(--c-amber-400) / 0.6);
 }
 .notice-rose {
   border-color: rgb(var(--c-rose-400) / 0.3);
@@ -1418,8 +1689,12 @@ button.htmx-request {
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(180%);
   border: 1px solid rgb(var(--edge-strong));
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / var(--sheen)),
-    0 24px 50px -28px rgb(var(--halo) / calc(var(--depth) * 1.2));
+    inset 0 1px 0 rgb(var(--bevel-rgb) / calc(var(--sheen) * 1.7)),
+    inset 0 2px 1px -1px rgb(var(--bevel-rgb) / calc(var(--sheen) * 0.55)),
+    inset 0 -1px 0 rgb(0 0 0 / 0.3),
+    inset 0 -3px 5px -3px rgb(0 0 0 / 0.5),
+    var(--lift-3),
+    var(--cast-3);
 }
 
 .empty {
