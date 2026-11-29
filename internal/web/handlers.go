@@ -64,13 +64,18 @@ func (s *Server) jobsData(r *http.Request) map[string]any {
 	q := r.URL.Query()
 	status := q.Get("status")
 	query := q.Get("q")
+	// 排序只有两种：按执行时间倒序（默认）/ 正序
+	sortBy := q.Get("sort")
+	if sortBy != "time_asc" && sortBy != "time_desc" {
+		sortBy = "time_desc"
+	}
 	page, _ := strconv.Atoi(q.Get("page"))
 	if page < 1 {
 		page = 1
 	}
 	const limit = 50
 	jobs, total, err := s.st.ListJobs(r.Context(), store.JobFilter{
-		Status: status, Query: query, Limit: limit, Offset: (page - 1) * limit,
+		Status: status, Query: query, Sort: sortBy, Limit: limit, Offset: (page - 1) * limit,
 	})
 	pages := int((total + limit - 1) / limit)
 	if pages < 1 {
@@ -78,7 +83,7 @@ func (s *Server) jobsData(r *http.Request) map[string]any {
 	}
 	data := map[string]any{
 		"Jobs": jobs, "JobTotal": total, "Page": page, "Pages": pages,
-		"Status": status, "Query": query,
+		"Status": status, "Query": query, "Sort": sortBy,
 	}
 	if err != nil {
 		data["FlashErr"] = "读取任务失败: " + err.Error()
@@ -124,11 +129,25 @@ func (s *Server) handleLogsPartial(w http.ResponseWriter, r *http.Request) {
 // ---------- 操作 ----------
 
 func (s *Server) handleScan(w http.ResponseWriter, r *http.Request) {
+	// 手动触发即视为「已确认设置」：首次运行的自动扫描从这之后恢复正常
+	if err := s.eng.MarkSetupDone(r.Context()); err != nil {
+		s.toast(w, "标记首次配置失败: "+err.Error(), true)
+		return
+	}
 	if !s.eng.TriggerScan("manual") {
 		s.toast(w, "已有扫描在进行中", true)
 		return
 	}
 	s.toast(w, "已触发扫描，稍后刷新查看结果", false)
+}
+
+// handleConfirmSetup 首次运行的「确认设置并开始」按钮。
+func (s *Server) handleConfirmSetup(w http.ResponseWriter, r *http.Request) {
+	if err := s.eng.ConfirmSetup(r.Context()); err != nil {
+		s.toast(w, "确认失败: "+err.Error(), true)
+		return
+	}
+	s.toast(w, "设置已确认，正在执行首次扫描", false)
 }
 
 func (s *Server) handlePause(w http.ResponseWriter, r *http.Request) {
@@ -262,6 +281,8 @@ func (s *Server) handleSaveSettings(w http.ResponseWriter, r *http.Request) {
 	next.WebhookOnFailure = r.FormValue("webhook_on_failure") != ""
 	next.WebhookOnSystem = r.FormValue("webhook_on_system") != ""
 	next.WebhookMaxItems = atoiOr(r.FormValue("webhook_max_items"), cur.WebhookMaxItems)
+	// 用户主动保存过一次设置，就说明看过这些配置了，首次运行的拦截到此结束
+	next.SetupDone = true
 
 	if err := s.eng.UpdateSettings(r.Context(), next); err != nil {
 		s.toast(w, "保存失败: "+err.Error(), true)

@@ -55,7 +55,7 @@ func run() error {
   L2M_AUTO_SCAN       是否自动持续扫描（默认 true）
   L2M_OUTPUT_SUFFIX   输出文件名后缀（默认 -motion）
   L2M_INCLUDE_UNCONVERTED
-                      完整图库模式（默认 false）：把未参与转换的源文件原样复制到输出目录，
+                      完整图库模式（默认 true）：把未参与转换的源文件原样复制到输出目录，
                       保持与源目录相同的相对路径，使同步出去的图库完整且不重复
   L2M_MIRROR_SETTLE_MIN
                       镜像观察期（默认 30 分钟）：新到达或刚失败的源文件先不写进输出目录，

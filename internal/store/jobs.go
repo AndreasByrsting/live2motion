@@ -258,8 +258,23 @@ func (s *Store) FailJobPermanent(ctx context.Context, jobID int64, errMsg string
 type JobFilter struct {
 	Status string
 	Query  string
+	// Sort 只支持按「执行时间」排序：time_desc（默认，最新的在最前）/ time_asc。
+	Sort   string
 	Limit  int
 	Offset int
+}
+
+// jobOrder 按执行时间排序。finished_at / started_at 都没有的（还没跑过的任务）
+// 在两个方向上都排在最后 —— 它们没有执行时间，插在时间轴中间只会让人困惑。
+func jobOrder(sort string) string {
+	dir := "DESC"
+	idDir := "DESC"
+	if sort == "time_asc" {
+		dir = "ASC"
+		idDir = "ASC"
+	}
+	return ` ORDER BY CASE WHEN j.finished_at IS NULL AND j.started_at IS NULL THEN 1 ELSE 0 END ASC,
+		COALESCE(j.finished_at, j.started_at) ` + dir + `, j.id ` + idDir
 }
 
 // ListJobs 分页查询任务，返回当前页与总数。
@@ -288,7 +303,7 @@ func (s *Store) ListJobs(ctx context.Context, f JobFilter) ([]JobView, int64, er
 
 	listArgs := append(append([]any{}, args...), f.Limit, f.Offset)
 	rows, err := s.db.QueryContext(ctx,
-		jobViewSelect+` WHERE `+cond+` ORDER BY j.id DESC LIMIT ? OFFSET ?`, listArgs...)
+		jobViewSelect+` WHERE `+cond+jobOrder(f.Sort)+` LIMIT ? OFFSET ?`, listArgs...)
 	if err != nil {
 		return nil, 0, err
 	}

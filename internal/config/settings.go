@@ -28,6 +28,11 @@ type Settings struct {
 	VerifyBeforeConvert bool     `json:"verify_before_convert"` // 转换前用 MD5 校验源文件完整性
 	AutoTheme           bool     `json:"auto_theme"`            // 是否按本地时间自动切换日间/夜间配色
 
+	// SetupDone 记录「用户是否已经看过设置并确认过配置」。
+	// 首次建库为 false：启动后不自动扫描，面板提示先阅读设置，由用户手动触发
+	// （或保存一次设置）后才置为 true，之后自动扫描恢复正常。
+	SetupDone bool `json:"setup_done"`
+
 	// IncludeUnconverted 控制输出目录的「完整度」：
 	//   false（默认）只输出转换成功的 Motion Photo，图库里其它照片不出现；
 	//   true 输出完整图库——转换成功的 Live Photo 只出 JPG（原始 HEIC/MOV 留在源目录），
@@ -56,12 +61,13 @@ type Settings struct {
 	WebhookMaxItems int `json:"webhook_max_items"`
 }
 
-// DefaultSettings 返回安全默认值：并发 2，JPG 质量 100（原图），MD5 开启。
+// DefaultSettings 返回安全默认值：并发 2，JPG 质量 100（原图），MD5 开启，
+// 扫描间隔 1 小时，完整图库模式默认开启。
 func DefaultSettings() Settings {
 	return Settings{
 		SourceDir:           "/source",
 		OutputDir:           "/output",
-		ScanIntervalSec:     300,
+		ScanIntervalSec:     3600,
 		Workers:             2,
 		JPGQuality:          100,
 		EnableMD5:           true,
@@ -76,9 +82,10 @@ func DefaultSettings() Settings {
 		ReconvertOnChange:   true,
 		PreserveOrientation: false,
 		VerifyBeforeConvert: true,
-		IncludeUnconverted:  false,
+		IncludeUnconverted:  true,
 		MirrorSettleMin:     30,
 		AutoTheme:           true,
+		SetupDone:           false,
 
 		WebhookEnabled:   false,
 		WebhookURL:       "",

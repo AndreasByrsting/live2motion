@@ -47,6 +47,8 @@ func (s *Store) LoadSettings(ctx context.Context) (config.Settings, error) {
 	// 否则升级后所有人的面板会突然固定在夜间配色。
 	// mirror_settle_min 同理：旧库没有这个字段，解析成 0 = 立即复制（旧行为），
 	// 而新默认值是 30 分钟观察期，升级后应当直接生效。
+	// include_unconverted 也是如此：解析成 false 会把老用户的完整图库悄悄关掉。
+	// setup_done 对旧库必须补 true —— 老用户已经配置好了，不该再被拦一次。
 	var probe map[string]json.RawMessage
 	if json.Unmarshal([]byte(raw), &probe) == nil {
 		if _, ok := probe["auto_theme"]; !ok {
@@ -54,6 +56,12 @@ func (s *Store) LoadSettings(ctx context.Context) (config.Settings, error) {
 		}
 		if _, ok := probe["mirror_settle_min"]; !ok {
 			st.MirrorSettleMin = config.DefaultSettings().MirrorSettleMin
+		}
+		if _, ok := probe["include_unconverted"]; !ok {
+			st.IncludeUnconverted = config.DefaultSettings().IncludeUnconverted
+		}
+		if _, ok := probe["setup_done"]; !ok {
+			st.SetupDone = true
 		}
 	}
 	st.Normalize()

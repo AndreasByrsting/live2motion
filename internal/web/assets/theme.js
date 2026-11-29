@@ -83,7 +83,7 @@
     }
 
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', t === 'light' ? '#f0f4fa' : '#070a12');
+    if (meta) meta.setAttribute('content', t === 'light' ? '#ffffff' : '#0d0d0d');
     return t;
   }
 

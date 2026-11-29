@@ -185,9 +185,14 @@ func (e *Engine) Stop() {
 
 // scanLoop 周期扫描，同时响应手动触发。
 func (e *Engine) scanLoop(ctx context.Context, initialScan bool) {
-	// 启动即扫描一次，避免容器重启后长时间空转
+	// 启动即扫描一次，避免容器重启后长时间空转。
+	// 首次运行（还没确认设置）例外：先把选择权交给用户，别一上来就往图库里翻。
 	if initialScan {
-		e.runScan(ctx, "startup")
+		if e.Settings().SetupDone {
+			e.runScan(ctx, "startup")
+		} else {
+			e.Info("engine", "首次启动：尚未确认设置，跳过自动扫描，请在面板确认或手动触发")
+		}
 	}
 
 	for {
@@ -204,12 +209,39 @@ func (e *Engine) scanLoop(ctx context.Context, initialScan bool) {
 			timer.Stop()
 			e.runScan(ctx, trig)
 		case <-timer.C:
-			if !e.Settings().AutoScan {
+			if !e.Settings().AutoScan || !e.Settings().SetupDone {
 				continue
 			}
 			e.runScan(ctx, "auto")
 		}
 	}
+}
+
+// MarkSetupDone 把「已确认设置」写入数据库（用户手动扫描或保存设置时调用）。
+func (e *Engine) MarkSetupDone(ctx context.Context) error {
+	s := e.Settings()
+	if s.SetupDone {
+		return nil
+	}
+	s.SetupDone = true
+	if err := e.st.SaveSettings(ctx, s); err != nil {
+		return err
+	}
+	e.settingsMu.Lock()
+	e.settings = s
+	e.settingsMu.Unlock()
+	e.Info("engine", "已确认设置，自动扫描恢复：每 %d 秒一次", s.ScanIntervalSec)
+	return nil
+}
+
+// ConfirmSetup 记录「用户已经看过并确认设置」，随后触发首次扫描。
+// 首次运行时自动扫描处于关闭状态，只有走到这里（或手动扫描 / 保存设置）才恢复正常。
+func (e *Engine) ConfirmSetup(ctx context.Context) error {
+	if err := e.MarkSetupDone(ctx); err != nil {
+		return err
+	}
+	e.TriggerScan("manual")
+	return nil
 }
 
 // runScan 执行一次扫描，扫描期间不重复触发。

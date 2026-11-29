@@ -1,4 +1,4 @@
-/* live2motion 面板前端：SSE 实时日志 + 状态徽章 + 轻量交互 */
+/* live2motion 面板前端：SSE 实时日志 + 状态徽章 + 表格列宽 + 轻量交互 */
 (function () {
   'use strict';
 
@@ -6,7 +6,6 @@
 
   /* ---------- 主题 ---------- */
   // 具体逻辑在 theme.js（<head> 里同步加载，负责首帧配色）。
-  // 这里只保证 DOM 就绪后把图标与按钮状态同步一次。
   function applyTheme() {
     if (window.l2mTheme) window.l2mTheme.apply();
   }
@@ -33,18 +32,207 @@
       el.dataset.timer = '1';
       setTimeout(function () {
         el.style.opacity = '0';
-        el.style.transform = 'translate3d(10px, 0, 0) scale(0.98)';
-        setTimeout(function () { el.remove(); }, 320);
-      }, 3800);
+        el.style.transform = 'translate3d(10px, 0, 0)';
+        setTimeout(function () { el.remove(); }, 260);
+      }, 3600);
     });
   }
+
+  /* ---------- 日志：跟随最新 ---------- */
+  var logBox = document.getElementById('log-box');
+  var autoBox = document.getElementById('autoscroll');
+  var jumpBtn = document.getElementById('log-jump');
+  var BOTTOM_GAP = 24;
+
+  function atBottom() {
+    if (!logBox) return true;
+    return logBox.scrollHeight - logBox.scrollTop - logBox.clientHeight <= BOTTOM_GAP;
+  }
+
+  function showJump(show) {
+    if (jumpBtn) jumpBtn.classList.toggle('is-hidden', !show);
+  }
+
+  function follow(on) {
+    state.autoscroll = !!on;
+    if (autoBox) autoBox.checked = state.autoscroll;
+    showJump(!state.autoscroll);
+  }
+
+  // 直接跳到末行：跟着日志输出时不做平滑动画，否则会「追不上」
+  function scrollToEnd() {
+    if (!logBox) return;
+    logBox.scrollTop = logBox.scrollHeight;
+  }
+
+  function initLogs() {
+    logBox = document.getElementById('log-box');
+    autoBox = document.getElementById('autoscroll');
+    jumpBtn = document.getElementById('log-jump');
+    if (!logBox) return;
+
+    state.autoscroll = autoBox ? autoBox.checked : true;
+
+    if (autoBox) {
+      autoBox.addEventListener('change', function () {
+        follow(autoBox.checked);
+        if (autoBox.checked) scrollToEnd();
+      });
+    }
+
+    // 用户手动滚动：到底自动勾选，离开底部自动取消（点「回到最新」也算到底）
+    logBox.addEventListener('scroll', function () {
+      var bottom = atBottom();
+      if (bottom) {
+        if (autoBox && !autoBox.checked) follow(true);
+        else showJump(false);
+      } else if (state.autoscroll) {
+        follow(false);
+      }
+    }, { passive: true });
+
+    if (jumpBtn) {
+      jumpBtn.addEventListener('click', function () {
+        follow(true);
+        scrollToEnd();
+      });
+    }
+
+    // 进页面直接停在最新一条
+    if (state.autoscroll) scrollToEnd();
+  }
+
+  /* ---------- 任务表：拖动表头调整列宽 ---------- */
+  var COLS_KEY = 'l2m.jobs.cols.v1';
+
+  function readWidths(table) {
+    var out = [];
+    var handles = table.querySelectorAll('.col-resizer');
+    var raw = table.style.getPropertyValue('--cols') || '';
+    var nums = raw.match(/([0-9.]+)px/g) || [];
+    for (var i = 0; i < handles.length && i < nums.length; i++) {
+      out.push(parseFloat(nums[i]));
+    }
+    return out;
+  }
+
+  function loadWidths(key, count) {
+    try {
+      var raw = JSON.parse(localStorage.getItem(COLS_KEY) || '{}');
+      var v = raw[key];
+      if (!v || v.length !== count) return null;
+      for (var i = 0; i < v.length; i++) {
+        if (typeof v[i] !== 'number' || !isFinite(v[i])) return null;
+      }
+      return v;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function saveWidths(key, widths) {
+    try {
+      var raw = JSON.parse(localStorage.getItem(COLS_KEY) || '{}');
+      raw[key] = widths;
+      localStorage.setItem(COLS_KEY, JSON.stringify(raw));
+    } catch (e) { /* 隐私模式忽略 */ }
+  }
+
+  function applyWidths(table, widths) {
+    var parts = widths.map(function (w) { return Math.round(w) + 'px'; });
+    // 错误信息列吃掉剩余宽度，操作列固定窄位（不参与拖动）
+    parts.push('minmax(150px, 1fr)');
+    parts.push('56px');
+    table.style.setProperty('--cols', parts.join(' '));
+
+    // 固定列宽之和决定表格最小宽度：拖宽了就出现横向滚动，
+    // 而不是把其它列一起挤回容器里（grid 的 1fr 会吃掉剩余空间）。
+    var sum = 150 + 56;
+    widths.forEach(function (w) { sum += w; });
+    table.style.minWidth = Math.round(sum) + 'px';
+  }
+
+  function initCols(root) {
+    (root || document).querySelectorAll('[data-resizable-table]').forEach(function (table) {
+      if (table.dataset.colsReady === '1') return;
+      table.dataset.colsReady = '1';
+
+      var key = table.getAttribute('data-resizable-table') || 'table';
+      var widths = readWidths(table);
+      if (!widths.length) return;
+
+      var saved = loadWidths(key, widths.length);
+      if (saved) {
+        widths = saved.slice();
+        applyWidths(table, widths);
+      }
+
+      table.querySelectorAll('.col-resizer').forEach(function (handle) {
+        handle.addEventListener('pointerdown', function (ev) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          var idx = parseInt(handle.getAttribute('data-col'), 10);
+          if (!(idx >= 0 && idx < widths.length)) return;
+
+          var startX = ev.clientX;
+          var startW = widths[idx];
+          handle.classList.add('is-dragging');
+          document.body.classList.add('col-dragging');
+
+          function onMove(e) {
+            var next = Math.max(56, Math.min(640, startW + (e.clientX - startX)));
+            widths[idx] = next;
+            applyWidths(table, widths);
+          }
+          function onUp() {
+            handle.classList.remove('is-dragging');
+            document.body.classList.remove('col-dragging');
+            window.removeEventListener('pointermove', onMove);
+            window.removeEventListener('pointerup', onUp);
+            saveWidths(key, widths);
+          }
+          window.addEventListener('pointermove', onMove);
+          window.addEventListener('pointerup', onUp);
+        });
+      });
+    });
+  }
+
+  function reloadLogs() {
+    if (!window.htmx || !document.getElementById('log-box')) return;
+    window.htmx.ajax('GET', '/partials/logs?level=' + encodeURIComponent(state.level), {
+      target: '#log-box',
+      swap: 'innerHTML'
+    });
+  }
+
+  /* ---------- 启动 ---------- */
   document.addEventListener('DOMContentLoaded', function () {
     applyTheme();
     scheduleToasts(document);
+    initLogs();
+    initCols(document);
     connect();
   });
 
-  document.body.addEventListener('htmx:afterSwap', function () { scheduleToasts(document); });
+  document.body.addEventListener('htmx:afterSwap', function (e) {
+    scheduleToasts(document);
+    initCols(document);
+    var box = document.getElementById('log-box');
+    if (box && (box === e.target || box.contains(e.target))) {
+      applyFilter();
+      // 换过内容（切换级别）后，跟随状态下仍然停在最后一行
+      if (state.autoscroll) scrollToEnd();
+      else showJump(!atBottom());
+    }
+  });
+
+  document.body.addEventListener('htmx:afterRequest', function (e) {
+    if (!e.detail || !e.detail.pathInfo) return;
+    if (e.detail.pathInfo.requestPath === '/api/actions/clear-logs' && e.detail.successful) {
+      reloadLogs();
+    }
+  });
 
   /* ---------- 设置页：有改动才滑出保存条 ---------- */
   var settingsForm = document.querySelector('form[hx-post="/api/settings"]');
@@ -85,23 +273,7 @@
     });
     btn.classList.add('seg-active');
     state.level = btn.dataset.level || 'all';
-    applyFilter();
   });
-
-  var autoBox = document.getElementById('autoscroll');
-  if (autoBox) {
-    autoBox.addEventListener('change', function () { state.autoscroll = autoBox.checked; });
-  }
-
-  var logBox = document.getElementById('log-box');
-  if (logBox) {
-    logBox.addEventListener('scroll', function () {
-      var atBottom = logBox.scrollHeight - logBox.scrollTop - logBox.clientHeight < 48;
-      if (!autoBox) return;
-      if (atBottom !== autoBox.checked) autoBox.checked = atBottom;
-      state.autoscroll = autoBox.checked;
-    });
-  }
 
   function appendLog(entry) {
     var box = document.getElementById('log-box');
@@ -122,8 +294,8 @@
       '<span class="log-msg">' + esc(entry.message) + '</span>';
     box.appendChild(row);
 
-    applyFilter();
-    if (state.autoscroll) box.scrollTop = box.scrollHeight;
+    if (state.autoscroll) scrollToEnd();
+    else showJump(true);
 
     var lines = box.querySelectorAll('.log-row');
     if (lines.length > 2000) {

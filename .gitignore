@@ -22,3 +22,7 @@ Thumbs.db
 # 测试产物
 coverage.out
 *.test
+
+# 本地截图/临时脚本
+/.shots/
+/tmpseed/

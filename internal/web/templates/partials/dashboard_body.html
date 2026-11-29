@@ -1,14 +1,37 @@
 {{define "dashboard_body"}}
-<div class="flex flex-col gap-3.5">
+<div class="flex flex-col gap-3">
 
   {{template "health_banner" (dict "Health" .D.Health)}}
+
+  {{if not .D.Settings.SetupDone}}
+  <div class="notice notice-setup">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.8h.01"/>
+    </svg>
+    <div class="min-w-0 flex-1">
+      <div class="text-[0.82rem] font-medium text-slate-200">首次启动：先确认一下设置</div>
+      <p class="mt-1 text-[0.72rem] leading-relaxed text-slate-500">
+        自动扫描暂时关闭。请先确认源目录、输出目录与「完整图库模式」，确认后立即执行首次扫描，之后按扫描间隔自动运行。
+      </p>
+    </div>
+    <div class="flex shrink-0 items-center gap-2">
+      <a href="/settings" class="btn btn-ghost btn-mini">打开设置</a>
+      <button class="btn btn-primary btn-mini"
+              hx-post="/api/actions/confirm-setup" hx-target="#toast-wrap" hx-swap="innerHTML">
+        确认并开始
+      </button>
+    </div>
+  </div>
+  {{end}}
 
   <!-- 状态概览 + 主要操作 -->
   <div class="panel p-4 sm:p-5">
     <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
       <div class="flex items-center gap-3.5 min-w-0">
         <div class="orb {{if or .D.Scan.Active .D.Running}}orb-busy{{end}}">
-          {{if .D.Paused}}
+          {{if not .D.Settings.SetupDone}}
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 8v5M12 16.5h.01"/><circle cx="12" cy="12" r="9"/></svg>
+          {{else if .D.Paused}}
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M9.5 5.5v13M14.5 5.5v13"/></svg>
           {{else if .D.Scan.Active}}
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>
@@ -22,14 +45,16 @@
         <div class="min-w-0">
           <div class="flex flex-wrap items-center gap-2">
             <span class="text-[0.98rem] font-semibold tracking-tight text-slate-200">
-              {{if .D.Paused}}已暂停{{else if .D.Scan.Active}}正在扫描{{else if .D.Running}}正在转换{{else}}待命中{{end}}
+              {{if not .D.Settings.SetupDone}}等待确认设置{{else if .D.Paused}}已暂停{{else if .D.Scan.Active}}正在扫描{{else if .D.Running}}正在转换{{else}}待命中{{end}}
             </span>
             {{if .D.DryRun}}<span class="badge badge-skip">Dry-Run</span>{{end}}
             {{if .D.Scan.Active}}<span class="badge badge-running">扫描中</span>{{end}}
             {{if .D.Running}}<span class="badge badge-success">{{len .D.Running}} 个任务进行中</span>{{end}}
           </div>
           <div class="mt-1 text-[0.72rem] text-slate-500">
-            {{if .D.Scan.Active}}
+            {{if not .D.Settings.SetupDone}}
+              首次运行不会自动扫描；确认设置后立即开始，之后每 {{fmtInterval .D.Settings.ScanIntervalSec}} 自动执行
+            {{else if .D.Scan.Active}}
               已发现 <b class="font-medium text-slate-300 tabular-nums">{{.D.Scan.FilesSeen}}</b> 个文件 · {{scanPhaseText .D.Scan.Phase}}
             {{else if .D.Paused}}
               扫描仍在继续，转换已暂停，恢复后继续处理队列
@@ -58,44 +83,44 @@
   </div>
 
   <!-- 统计 -->
-  <div class="grid grid-cols-2 xl:grid-cols-4 gap-3">
-    <div class="stat stat-amber">
+  <div class="grid grid-cols-2 gap-3 xl:grid-cols-4">
+    <div class="stat">
       <div class="stat-top">
         <span class="stat-label">待处理</span>
         <span class="dot {{if .D.Scan.Active}}bg-sky-400 animate-pulse{{else}}bg-amber-400{{end}}"></span>
       </div>
-      <div class="stat-value text-slate-200">{{.D.Jobs.Pending}}</div>
+      <div class="stat-value">{{.D.Jobs.Pending}}</div>
       <div class="stat-meta">
         {{if .D.Scan.Active}}扫描中，已发现 {{.D.Scan.FilesSeen}} 个{{else}}已配对，等待转换{{end}}
       </div>
     </div>
 
-    <div class="stat stat-sky">
+    <div class="stat">
       <div class="stat-top">
         <span class="stat-label">处理中</span>
-        <span class="dot {{if .D.Running}}bg-sky-400 animate-pulse{{else}}bg-slate-600{{end}}"></span>
+        <span class="dot {{if .D.Running}}bg-sky-400 animate-pulse{{else}}bg-slate-700{{end}}"></span>
       </div>
-      <div class="stat-value text-slate-200">{{.D.Jobs.Running}}</div>
+      <div class="stat-value">{{.D.Jobs.Running}}</div>
       <div class="stat-meta">并发上限 {{.D.Settings.Workers}}</div>
     </div>
 
-    <div class="stat stat-emerald">
+    <div class="stat">
       <div class="stat-top">
         <span class="stat-label">成功</span>
         <span class="dot bg-emerald-400"></span>
       </div>
-      <div class="stat-value text-slate-200">{{.D.Jobs.Success}}</div>
+      <div class="stat-value">{{.D.Jobs.Success}}</div>
       <div class="stat-meta">
         产物 {{.D.Outputs}} 个{{if .D.Settings.IncludeUnconverted}} · 复制 {{.D.MirrorCount}}{{if .D.MirrorHeld}} · 观察中 {{.D.MirrorHeld}}{{end}}{{end}}
       </div>
     </div>
 
-    <div class="stat stat-rose">
+    <div class="stat">
       <div class="stat-top">
         <span class="stat-label">失败</span>
         <span class="dot bg-rose-400"></span>
       </div>
-      <div class="stat-value text-slate-200">{{.D.Jobs.Failed}}</div>
+      <div class="stat-value">{{.D.Jobs.Failed}}</div>
       <div class="stat-meta">
         {{if .D.Jobs.Skipped}}已跳过 {{.D.Jobs.Skipped}} 个{{else}}重试上限 {{.D.Settings.MaxRetries}} 次{{end}}
       </div>
@@ -148,7 +173,7 @@
       {{end}}
 
       {{if .D.Running}}
-      <div class="space-y-2.5 {{if .D.Scan.Active}}mt-3{{end}}">
+      <div class="space-y-2 {{if .D.Scan.Active}}mt-3{{end}}">
         {{range .D.Running}}
         <div class="panel-quiet p-3">
           <div class="flex items-center justify-between gap-3">
@@ -170,8 +195,8 @@
       {{else if not .D.Scan.Active}}
       <div class="empty">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 1.8"/></svg>
-        <div>{{if .D.Paused}}任务已暂停{{else if .D.DryRun}}Dry-Run 模式：只配对不转换{{else}}当前没有转换任务{{end}}</div>
-        {{if not .D.Paused}}<button class="btn btn-mini btn-ghost mt-1" hx-post="/api/actions/scan" hx-target="#toast-wrap" hx-swap="innerHTML">扫描图库</button>{{end}}
+        <div>{{if not .D.Settings.SetupDone}}确认设置后开始第一次扫描{{else if .D.Paused}}任务已暂停{{else if .D.DryRun}}Dry-Run 模式：只配对不转换{{else}}当前没有转换任务{{end}}</div>
+        {{if and (not .D.Paused) .D.Settings.SetupDone}}<button class="btn btn-mini btn-ghost mt-1" hx-post="/api/actions/scan" hx-target="#toast-wrap" hx-swap="innerHTML">扫描图库</button>{{end}}
       </div>
       {{end}}
 
@@ -199,13 +224,13 @@
         <div class="space-y-2.5 text-[0.73rem]">
           <div class="flex items-center justify-between gap-2">
             <span class="text-slate-500">自动扫描</span>
-            <span class="{{if .D.Settings.AutoScan}}text-emerald-300{{else}}text-slate-500{{end}}">
-              {{if .D.Settings.AutoScan}}每 {{.D.Settings.ScanIntervalSec}} 秒{{else}}关闭{{end}}
+            <span class="{{if .D.Settings.AutoScan}}text-slate-300{{else}}text-slate-500{{end}} tabular-nums">
+              {{if .D.Settings.AutoScan}}{{if .D.Settings.SetupDone}}每 {{fmtInterval .D.Settings.ScanIntervalSec}}{{else}}待确认设置{{end}}{{else}}关闭{{end}}
             </span>
           </div>
           <div class="flex items-center justify-between gap-2">
             <span class="text-slate-500">MD5 校验</span>
-            <span class="{{if .D.Settings.EnableMD5}}text-emerald-300{{else}}text-slate-500{{end}}">{{if .D.Settings.EnableMD5}}开启{{else}}关闭{{end}}</span>
+            <span class="{{if .D.Settings.EnableMD5}}text-slate-300{{else}}text-slate-500{{end}}">{{if .D.Settings.EnableMD5}}开启{{else}}关闭{{end}}</span>
           </div>
           <div class="flex items-center justify-between gap-2">
             <span class="text-slate-500">JPG 质量</span>
@@ -221,7 +246,7 @@
 
         <details class="disclose">
           <summary>
-            <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+            <svg class="h-3.5 w-3.5 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
             高级操作
             <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
           </summary>
@@ -245,7 +270,7 @@
         <summary class="flex cursor-pointer select-none items-center gap-2 px-4 py-3.5">
           <svg class="h-3.5 w-3.5 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5h6l1.8 2H21v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M3 7.5V5.5a1 1 0 0 1 1-1h4l1.8 2"/></svg>
           <span class="text-[0.82rem] font-semibold text-slate-200">路径与运行信息</span>
-          <svg class="chev ml-auto h-3.5 w-3.5 text-slate-500 transition-transform duration-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+          <svg class="chev ml-auto h-3.5 w-3.5 text-slate-500 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
         </summary>
         <div class="space-y-3 px-4 pb-4 text-[0.72rem]">
           <div>

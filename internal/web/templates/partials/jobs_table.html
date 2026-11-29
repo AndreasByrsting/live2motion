@@ -1,60 +1,84 @@
 {{define "jobs_table"}}
+{{$nextSort := "time_asc"}}{{if eq .Sort "time_asc"}}{{$nextSort = "time_desc"}}{{end}}
 <div id="jobs-table" class="panel flex flex-col overflow-hidden xl:flex-1">
-  <div class="table-wrap">
-    <table class="table">
-      <thead>
-        <tr>
-          <th class="th w-28">状态</th>
-          <th class="th">文件</th>
-          <th class="th w-44">进度</th>
-          <th class="th w-52">错误</th>
-          <th class="th th-right w-16">操作</th>
-        </tr>
-      </thead>
-      <tbody>
-        {{range .Jobs}}
-        <tr>
-          <td class="td">
-            <span class="{{statusClass .Status}}">{{statusText .Status}}</span>
-            <div class="mt-1 font-mono text-[0.62rem] text-slate-600" title="{{.ContentID}}">{{truncate .ContentID 8}}</div>
-          </td>
-          <td class="td">
-            <div class="truncate text-slate-200" title="{{.HeicRelPath}}">{{.HeicRelPath}}</div>
-            <div class="mt-0.5 truncate text-[0.66rem] text-slate-600" title="{{.VideoRelPath}}">{{.VideoRelPath}}</div>
-            <div class="mt-0.5 text-[0.62rem] text-slate-600 tabular-nums">{{fmtBytes .HeicSize}} · {{fmtBytes .VideoSize}}</div>
-          </td>
-          <td class="td">
-            <div class="flex items-center gap-2">
-              <div class="meter flex-1">
-                <div class="meter-fill is-static {{if eq .Status "success"}}{{else if eq .Status "failed"}}rose{{else if eq .Status "running"}}sky{{else}}muted{{end}}"
-                     style="width: {{pct .Progress}}%"></div>
-              </div>
-              <span class="w-8 shrink-0 text-right text-[0.66rem] text-slate-500 tabular-nums">{{pct .Progress}}%</span>
+  <div class="table-scroll">
+    <div class="grid-table" data-resizable-table="jobs"
+         style="--cols: 118px 78px 80px 200px 172px 110px minmax(150px, 1fr) 56px">
+      <div class="grid-head">
+        <div class="gh">
+          <button class="sort-btn {{if eq .Sort "time_asc"}}is-active is-asc{{else}}is-active{{end}}"
+                  title="按执行时间排序"
+                  hx-get="/partials/jobs?sort={{$nextSort}}&status={{urlq .Status}}&q={{urlq .Query}}"
+                  hx-target="#jobs-table" hx-swap="outerHTML">
+            执行时间
+            <svg class="caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+          <span class="col-resizer" data-col="0"></span>
+        </div>
+        <div class="gh">状态<span class="col-resizer" data-col="1"></span></div>
+        <div class="gh">UUID<span class="col-resizer" data-col="2"></span></div>
+        <div class="gh">HEIC 文件<span class="col-resizer" data-col="3"></span></div>
+        <div class="gh">视频文件<span class="col-resizer" data-col="4"></span></div>
+        <div class="gh">进度<span class="col-resizer" data-col="5"></span></div>
+        <div class="gh">错误信息</div>
+        <div class="gh gh-right">操作</div>
+      </div>
+
+      {{range .Jobs}}
+      <div class="grid-row">
+        <div class="gc tabular-nums text-slate-400">
+          {{if $t := execTime .StartedAt .FinishedAt}}{{$t}}{{else}}<span class="text-slate-600">待执行</span>{{end}}
+        </div>
+
+        <div class="gc">
+          <span class="{{statusClass .Status}}">{{statusText .Status}}</span>
+        </div>
+
+        <div class="gc mono text-[0.7rem] text-slate-500" title="{{.ContentID}}">{{short .ContentID 8}}</div>
+
+        <div class="gc">
+          <div class="cell-strong" title="{{.HeicRelPath}}">{{.HeicRelPath}}</div>
+          <div class="cell-sub tabular-nums">{{fmtBytes .HeicSize}}</div>
+        </div>
+
+        <div class="gc">
+          <div class="cell-strong" title="{{.VideoRelPath}}">{{.VideoRelPath}}</div>
+          <div class="cell-sub tabular-nums">{{fmtBytes .VideoSize}}</div>
+        </div>
+
+        <div class="gc">
+          <div class="flex items-center gap-2">
+            <div class="meter flex-1">
+              <div class="meter-fill is-static {{if eq .Status "success"}}{{else if eq .Status "failed"}}rose{{else if eq .Status "running"}}sky{{else}}muted{{end}}"
+                   style="width: {{pct .Progress}}%"></div>
             </div>
-            <div class="mt-1 text-[0.64rem] text-slate-600">
-              {{stageText .Stage}}{{if gt .Attempts 0}} · 第 {{.Attempts}}/{{.MaxAttempts}} 次{{end}}
-            </div>
-          </td>
-          <td class="td">
-            {{if .LastError}}
-            <div class="max-w-[220px] truncate text-[0.7rem] text-rose-300/90" title="{{.LastError}}">{{.LastError}}</div>
-            {{else}}
-            <span class="text-slate-700">—</span>
-            {{end}}
-          </td>
-          <td class="td text-right">
-            <button class="btn btn-icon" title="重新转换"
-                    hx-post="/api/actions/retry"
-                    hx-vals='{"pair_id": "{{.PairID}}"}'
-                    hx-target="#toast-wrap"
-                    hx-swap="innerHTML">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.5a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg>
-            </button>
-          </td>
-        </tr>
-        {{end}}
-      </tbody>
-    </table>
+            <span class="w-8 shrink-0 text-right text-[0.66rem] text-slate-500 tabular-nums">{{pct .Progress}}%</span>
+          </div>
+          <div class="cell-sub">
+            {{stageText .Stage}}{{if gt .Attempts 1}} · 第 {{.Attempts}}/{{.MaxAttempts}} 次{{end}}
+          </div>
+        </div>
+
+        <div class="gc">
+          {{if .LastError}}
+          <div class="cell-sub text-rose-300" style="margin-top:0" title="{{.LastError}}">{{.LastError}}</div>
+          {{else}}
+          <span class="text-slate-700">—</span>
+          {{end}}
+        </div>
+
+        <div class="gc gc-right">
+          <button class="btn btn-icon" title="重新转换"
+                  hx-post="/api/actions/retry"
+                  hx-vals='{"pair_id": "{{.PairID}}"}'
+                  hx-target="#toast-wrap"
+                  hx-swap="innerHTML">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.5a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg>
+          </button>
+        </div>
+      </div>
+      {{end}}
+    </div>
   </div>
 
   {{if not .Jobs}}
@@ -65,17 +89,17 @@
   </div>
   {{end}}
 
-  <div class="flex items-center justify-between gap-2 border-t border-slate-700/30 px-3.5 py-2.5 text-[0.68rem] text-slate-500">
+  <div class="mt-auto flex items-center justify-between gap-2 border-t border-slate-700/20 px-4 py-2.5 text-[0.68rem] text-slate-500">
     <div class="tabular-nums">第 {{.Page}} / {{.Pages}} 页</div>
     <div class="flex items-center gap-1.5">
       <button class="btn btn-mini btn-ghost {{if le .Page 1}}opacity-40 pointer-events-none{{end}}"
-              hx-get="/partials/jobs?page={{dec .Page}}&status={{.Status}}&q={{.Query}}"
+              hx-get="/partials/jobs?page={{dec .Page}}&sort={{.Sort}}&status={{urlq .Status}}&q={{urlq .Query}}"
               hx-target="#jobs-table" hx-swap="outerHTML">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>
         上一页
       </button>
       <button class="btn btn-mini btn-ghost {{if ge .Page .Pages}}opacity-40 pointer-events-none{{end}}"
-              hx-get="/partials/jobs?page={{inc .Page}}&status={{.Status}}&q={{.Query}}"
+              hx-get="/partials/jobs?page={{inc .Page}}&sort={{.Sort}}&status={{urlq .Status}}&q={{urlq .Query}}"
               hx-target="#jobs-table" hx-swap="outerHTML">
         下一页
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>

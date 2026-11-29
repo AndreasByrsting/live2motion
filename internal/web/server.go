@@ -7,6 +7,7 @@ import (
 	"html/template"
 	"io/fs"
 	"net/http"
+	"net/url"
 	"strconv"
 	"strings"
 	"time"
@@ -42,7 +43,20 @@ var funcMap = template.FuncMap{
 	"fmtTime":     fmtTime,
 	"fmtAgo":      fmtAgo,
 	"fmtDuration": fmtDuration,
-	"pct":         func(v float64) string { return strconv.Itoa(int(v*100 + 0.5)) },
+	// fmtInterval 把秒数说成人话：3600 → 1 小时，300 → 5 分钟
+	"fmtInterval": func(sec int) string {
+		switch {
+		case sec <= 0:
+			return "关闭"
+		case sec%3600 == 0:
+			return fmt.Sprintf("%d 小时", sec/3600)
+		case sec%60 == 0:
+			return fmt.Sprintf("%d 分钟", sec/60)
+		default:
+			return fmt.Sprintf("%d 秒", sec)
+		}
+	},
+	"pct": func(v float64) string { return strconv.Itoa(int(v*100 + 0.5)) },
 	"scanPct": func(s engine.ScanStatus) int {
 		if s.Total <= 0 {
 			return 0
@@ -58,8 +72,26 @@ var funcMap = template.FuncMap{
 	"statusClass":   statusClass,
 	"stageText":     stageText,
 	"truncate":      truncate,
-	"dec":           func(n int) int { return n - 1 },
-	"inc":           func(n int) int { return n + 1 },
+	"urlq":          url.QueryEscape,
+	// short 直接截前 n 个字符（不补省略号，UUID 这种定长串用）
+	"short": func(s string, n int) string {
+		if len(s) <= n {
+			return s
+		}
+		return s[:n]
+	},
+	// execTime 取「执行时间」：优先结束时间，其次开始时间，都没有则是空（待执行）
+	"execTime": func(started, finished int64) string {
+		if finished > 0 {
+			return fmtTime(finished)
+		}
+		if started > 0 {
+			return fmtTime(started)
+		}
+		return ""
+	},
+	"dec": func(n int) int { return n - 1 },
+	"inc": func(n int) int { return n + 1 },
 	"dict": func(kv ...any) map[string]any {
 		m := make(map[string]any, len(kv)/2)
 		for i := 0; i+1 < len(kv); i += 2 {
@@ -117,6 +149,7 @@ func (s *Server) Routes() http.Handler {
 
 	// 操作
 	mux.HandleFunc("POST /api/actions/scan", s.handleScan)
+	mux.HandleFunc("POST /api/actions/confirm-setup", s.handleConfirmSetup)
 	mux.HandleFunc("POST /api/actions/pause", s.handlePause)
 	mux.HandleFunc("POST /api/actions/resume", s.handleResume)
 	mux.HandleFunc("POST /api/actions/dry-run", s.handleDryRun)
