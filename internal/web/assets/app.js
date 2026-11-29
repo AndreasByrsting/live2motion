@@ -103,7 +103,8 @@
   }
 
   /* ---------- 任务表：拖动表头调整列宽 ---------- */
-  var COLS_KEY = 'l2m.jobs.cols.v1';
+  // v2：默认列宽随字号放大调整过，换 key 让老用户也拿到新默认值
+  var COLS_KEY = 'l2m.jobs.cols.v2';
 
   function readWidths(table) {
     var out = [];
@@ -141,13 +142,13 @@
   function applyWidths(table, widths) {
     var parts = widths.map(function (w) { return Math.round(w) + 'px'; });
     // 错误信息列吃掉剩余宽度，操作列固定窄位（不参与拖动）
-    parts.push('minmax(150px, 1fr)');
-    parts.push('56px');
+    parts.push('minmax(190px, 1fr)');
+    parts.push('60px');
     table.style.setProperty('--cols', parts.join(' '));
 
     // 固定列宽之和决定表格最小宽度：拖宽了就出现横向滚动，
     // 而不是把其它列一起挤回容器里（grid 的 1fr 会吃掉剩余空间）。
-    var sum = 150 + 56;
+    var sum = 190 + 60;
     widths.forEach(function (w) { sum += w; });
     table.style.minWidth = Math.round(sum) + 'px';
   }
@@ -180,7 +181,7 @@
           document.body.classList.add('col-dragging');
 
           function onMove(e) {
-            var next = Math.max(56, Math.min(640, startW + (e.clientX - startX)));
+            var next = Math.max(72, Math.min(720, startW + (e.clientX - startX)));
             widths[idx] = next;
             applyWidths(table, widths);
           }
