@@ -7,8 +7,8 @@
               hx-get="/partials/logs?level=all" hx-target="#log-box" hx-swap="innerHTML">全部</button>
       <button data-level="info" class="seg"
               hx-get="/partials/logs?level=info" hx-target="#log-box" hx-swap="innerHTML">INFO</button>
-      <button data-level="warn" class="seg"
-              hx-get="/partials/logs?level=warn" hx-target="#log-box" hx-swap="innerHTML">WARN</button>
+      <button data-level="warn" class="seg" title="WARN 及以上：同时包含 ERROR"
+              hx-get="/partials/logs?level=warn" hx-target="#log-box" hx-swap="innerHTML">WARN+</button>
       <button data-level="error" class="seg"
               hx-get="/partials/logs?level=error" hx-target="#log-box" hx-swap="innerHTML">ERROR</button>
     </div>

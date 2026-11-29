@@ -103,16 +103,23 @@
   }
 
   /* ---------- 任务表：拖动表头调整列宽 ---------- */
-  // v2：默认列宽随字号放大调整过，换 key 让老用户也拿到新默认值
-  var COLS_KEY = 'l2m.jobs.cols.v2';
+  // v3：默认列宽改由 CSS 提供（可按视口宽度分级），换 key 让老缓存失效
+  var COLS_KEY = 'l2m.jobs.cols.v3';
+
+  // --cols 里的 minmax(210px, 1fr) 含空格，不能直接 split
+  function colTokens(table) {
+    var raw = (getComputedStyle(table).getPropertyValue('--cols') || '').trim();
+    return raw.match(/minmax\([^)]*\)|\S+/g) || [];
+  }
 
   function readWidths(table) {
     var out = [];
     var handles = table.querySelectorAll('.col-resizer');
-    var raw = table.style.getPropertyValue('--cols') || '';
-    var nums = raw.match(/([0-9.]+)px/g) || [];
-    for (var i = 0; i < handles.length && i < nums.length; i++) {
-      out.push(parseFloat(nums[i]));
+    var toks = colTokens(table);
+    for (var i = 0; i < handles.length && i < toks.length; i++) {
+      var m = /^([0-9.]+)px$/.exec(toks[i]);
+      if (!m) break;
+      out.push(parseFloat(m[1]));
     }
     return out;
   }
@@ -140,16 +147,18 @@
   }
 
   function applyWidths(table, widths) {
-    var parts = widths.map(function (w) { return Math.round(w) + 'px'; });
-    // 错误信息列吃掉剩余宽度，操作列固定窄位（不参与拖动）
-    parts.push('minmax(190px, 1fr)');
-    parts.push('60px');
-    table.style.setProperty('--cols', parts.join(' '));
+    // 只替换被拖动的列，尾部（弹性错误列 + 固定操作列）保持 CSS 里的定义
+    var toks = colTokens(table);
+    var sum = 0;
+    for (var i = 0; i < toks.length; i++) {
+      if (i < widths.length) toks[i] = Math.round(widths[i]) + 'px';
+      var px = /([0-9.]+)px/.exec(toks[i]);
+      if (px) sum += parseFloat(px[1]);
+    }
+    table.style.setProperty('--cols', toks.join(' '));
 
     // 固定列宽之和决定表格最小宽度：拖宽了就出现横向滚动，
     // 而不是把其它列一起挤回容器里（grid 的 1fr 会吃掉剩余空间）。
-    var sum = 190 + 60;
-    widths.forEach(function (w) { sum += w; });
     table.style.minWidth = Math.round(sum) + 'px';
   }
 
