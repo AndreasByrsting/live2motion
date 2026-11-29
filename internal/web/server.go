@@ -27,11 +27,17 @@ type Server struct {
 	eng     *engine.Engine
 	pages   map[string]*template.Template
 	partial *template.Template
+	// themeJS 内联进 <head>：少一次阻塞渲染的往返请求，
+	// 也少占一个同源连接（浏览器对同一源只给 6 个并发连接）。
+	themeJS template.JS
 }
 
 // NewServer 加载模板并构造服务。
 func NewServer(cfg config.Config, st *store.Store, eng *engine.Engine) (*Server, error) {
 	s := &Server{cfg: cfg, st: st, eng: eng, pages: map[string]*template.Template{}}
+	if raw, err := content.ReadFile("assets/theme.js"); err == nil {
+		s.themeJS = template.JS(raw)
+	}
 	if err := s.loadTemplates(); err != nil {
 		return nil, err
 	}
@@ -164,7 +170,7 @@ func (s *Server) Routes() http.Handler {
 	// 设置
 	mux.HandleFunc("POST /api/settings", s.handleSaveSettings)
 
-	return logRequests(mux)
+	return gzipMiddleware(logRequests(mux))
 }
 
 // cacheControl 用协商缓存（no-cache + Last-Modified）。
@@ -198,6 +204,7 @@ func (s *Server) render(w http.ResponseWriter, page string, data any) {
 	// 免得每个 handler 都记得塞一遍。
 	if m, ok := data.(map[string]any); ok {
 		m["AutoTheme"] = s.eng.Settings().AutoTheme
+		m["ThemeJS"] = s.themeJS
 		if _, has := m["Version"]; !has {
 			m["Version"] = config.Version
 		}

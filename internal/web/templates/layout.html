@@ -6,8 +6,9 @@
 <meta name="theme-color" content="#0d0d0d">
 <title>{{.Title}} · live2motion</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230d0d0d'/%3E%3Cpath d='M9 22V10l7 7 7-7v12' stroke='%23fff' stroke-width='2.6' fill='none' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
-<!-- 主题脚本必须同步加载且在样式表之前：首帧就定好配色，避免闪一下深色 -->
-<script src="/static/theme.js"></script>
+<!-- 主题脚本必须同步执行且在样式表之前：首帧就定好配色，避免闪一下深色。
+     直接内联：省掉一次阻塞渲染的往返，也少占一个同源连接（浏览器只给 6 个）。 -->
+<script>{{.ThemeJS}}</script>
 <link rel="stylesheet" href="/static/app.css">
 <script src="/static/vendor/htmx.min.js" defer></script>
 <script src="/static/app.js" defer></script>

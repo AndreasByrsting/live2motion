@@ -222,7 +222,7 @@
     scheduleToasts(document);
     initLogs();
     initCols(document);
-    connect();
+    openSSE();
   });
 
   document.body.addEventListener('htmx:afterSwap', function (e) {
@@ -350,9 +350,15 @@
     txt.textContent = online ? '实时连接已建立' : '连接断开，重试中…';
   }
 
-  function connect() {
-    if (!window.EventSource) { setSSE(false); return; }
-    var es = new EventSource('/api/events');
+  /* 一条 SSE 就是一条永不结束的响应，会长期占用浏览器对同一源的连接名额。
+     而 HTTP/1.1 下这个名额只有 6 个：同时开 5~6 个面板标签，名额被占满，
+     之后所有请求都在排队，看起来就是「接口突然特别慢」，但服务端其实毫秒级响应。
+     所以标签页切到后台就断开，回到前台再连上并补一次数据。 */
+  var es = null;
+
+  function openSSE() {
+    if (es || !window.EventSource || document.visibilityState === 'hidden') return;
+    es = new EventSource('/api/events');
 
     es.addEventListener('open', function () { setSSE(true); });
     es.addEventListener('error', function () { setSSE(false); });
@@ -378,4 +384,30 @@
       try { appendLog(JSON.parse(e.data)); } catch (_) {}
     });
   }
+
+  function closeSSE() {
+    if (!es) return;
+    es.close();
+    es = null;
+  }
+
+  // 回到前台：把后台期间漏掉的内容补上（日志重新拉一段，仪表盘刷一次）
+  function resync() {
+    if (document.getElementById('log-box')) reloadLogs();
+    else refreshDashboard(0);
+  }
+
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'hidden') {
+      closeSSE();
+      return;
+    }
+    openSSE();
+    resync();
+  });
+  // 关标签 / 进 bfcache 时立刻释放连接，别等服务端 20s 心跳才发现
+  window.addEventListener('pagehide', closeSSE);
+  window.addEventListener('pageshow', function (e) {
+    if (e.persisted) { openSSE(); resync(); }
+  });
 })();
