@@ -9,6 +9,14 @@ live2motion.exe
 dist/
 bin/
 *.exe
+# Windows 覆盖运行中的 exe 会留下 xxx.exe~ 备份，*.exe 匹配不到它
+*.exe~
+
+# 本地验收产物：截图、CDP 调试脚本、分析数据（不进镜像，也不该进构建上下文）
+.shots/
+
+# 工作区元数据（记忆、任务缓存）
+.workbuddy/
 
 # 测试与运行时数据
 data/
