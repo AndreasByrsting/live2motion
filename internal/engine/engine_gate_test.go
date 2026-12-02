@@ -70,7 +70,7 @@ func TestQueueIsPreservedWhenToolsMissing(t *testing.T) {
 	settings.ScanIntervalSec = 3600
 
 	eng := engine.New(cfg, st, settings)
-	if err := eng.Start(ctx, false); err != nil {
+	if err := eng.Start(ctx); err != nil {
 		t.Fatal(err)
 	}
 	defer eng.Stop()

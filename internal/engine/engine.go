@@ -131,8 +131,8 @@ func New(cfg config.Config, st *store.Store, settings config.Settings) *Engine {
 // Bus 暴露事件总线给 Web 层订阅。
 func (e *Engine) Bus() *EventBus { return e.bus }
 
-// Start 启动扫描循环与 worker 池。initialScan=false 时不执行启动扫描（CLI 单次模式用）。
-func (e *Engine) Start(parent context.Context, initialScan bool) error {
+// Start 启动扫描循环与 worker 池。
+func (e *Engine) Start(parent context.Context) error {
 	e.ctx, e.cancel = context.WithCancel(parent)
 	e.startedAt = time.Now()
 
@@ -152,7 +152,7 @@ func (e *Engine) Start(parent context.Context, initialScan bool) error {
 	e.wg.Add(1)
 	go func() {
 		defer e.wg.Done()
-		e.scanLoop(e.ctx, initialScan)
+		e.scanLoop(e.ctx)
 	}()
 
 	for i := 0; i < maxWorkerGoroutines; i++ {
@@ -183,24 +183,31 @@ func (e *Engine) Stop() {
 	}
 }
 
+// scanInterval 定时扫描的实际间隔（最小 10 秒）。
+func scanInterval(sec int) time.Duration {
+	d := time.Duration(sec) * time.Second
+	if d < 10*time.Second {
+		d = 10 * time.Second
+	}
+	return d
+}
+
 // scanLoop 周期扫描，同时响应手动触发。
-func (e *Engine) scanLoop(ctx context.Context, initialScan bool) {
-	// 启动即扫描一次，避免容器重启后长时间空转。
-	// 首次运行（还没确认设置）例外：先把选择权交给用户，别一上来就往图库里翻。
-	if initialScan {
-		if e.Settings().SetupDone {
-			e.runScan(ctx, "startup")
-		} else {
-			e.Info("engine", "首次启动：尚未确认设置，跳过自动扫描，请在面板确认或手动触发")
-		}
+//
+// 启动后不自动扫描：容器重启（自动更新镜像、宿主机重启、崩溃恢复）很常见，
+// 每次都在启动瞬间遍历整库，既白吃磁盘 IO，又正好撞上用户打开面板的时刻，
+// 看起来就像「一登录后台就开始重新扫描」。首次自动扫描交给定时器（扫描间隔到点），
+// 或者由用户手动触发；还没确认设置的新装实例连定时扫描也不跑。
+func (e *Engine) scanLoop(ctx context.Context) {
+	if !e.Settings().SetupDone {
+		e.Info("engine", "首次启动：尚未确认设置，不自动扫描，请在面板确认或手动触发")
+	} else {
+		e.Info("engine", "启动后不自动扫描：首次定时扫描在 %s 后，也可在面板手动触发",
+			scanInterval(e.Settings().ScanIntervalSec).Round(time.Second))
 	}
 
 	for {
-		interval := time.Duration(e.Settings().ScanIntervalSec) * time.Second
-		if interval < 10*time.Second {
-			interval = 10 * time.Second
-		}
-		timer := time.NewTimer(interval)
+		timer := time.NewTimer(scanInterval(e.Settings().ScanIntervalSec))
 		select {
 		case <-ctx.Done():
 			timer.Stop()

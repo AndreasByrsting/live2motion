@@ -138,7 +138,7 @@ func TestEngineScanPairConvert(t *testing.T) {
 	}
 
 	// --- 启动引擎，等待 worker 完成转换 ---
-	if err := eng.Start(ctx, false); err != nil {
+	if err := eng.Start(ctx); err != nil {
 		t.Fatal(err)
 	}
 	defer eng.Stop()

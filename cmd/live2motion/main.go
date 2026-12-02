@@ -120,7 +120,7 @@ func runOnce(ctx context.Context, cfg config.Config, st *store.Store, settings c
 	if dry {
 		eng.SetDryRun(true)
 	} else {
-		if err := eng.Start(ctx, false); err != nil {
+		if err := eng.Start(ctx); err != nil {
 			return err
 		}
 		defer eng.Stop()
@@ -186,7 +186,7 @@ func runWeb(ctx context.Context, cfg config.Config, st *store.Store, settings co
 		settings.SourceDir, settings.OutputDir, cfg.DataDir)
 
 	eng := engine.New(cfg, st, settings)
-	if err := eng.Start(ctx, true); err != nil {
+	if err := eng.Start(ctx); err != nil {
 		return err
 	}
 	defer eng.Stop()
